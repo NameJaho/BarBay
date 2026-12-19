@@ -95,7 +95,7 @@
 "toggle_hide_left" = "折叠左侧图标";
 "toggle_show_left" = "展开左侧图标";
 "settings_divider_preview" = "实时菜单栏交互预览";
-"settings_divider_preview_hint" = "点击下方预览条空白区体验折叠效果";
+"settings_divider_preview_hint" = "点击上方预览条空白区体验折叠效果";
 "about_icons_section" = "双图标分工";
 "about_main_icon_title" = "主控图标（BarBay 胶囊）";
 "about_main_icon_desc" = "左键唤出 BarBay 控制台查看并操作全部收纳图标，右键呼出快捷菜单。";

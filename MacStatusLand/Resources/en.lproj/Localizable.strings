@@ -95,7 +95,7 @@
 "toggle_hide_left" = "Collapse Left Icons";
 "toggle_show_left" = "Reveal Left Icons";
 "settings_divider_preview" = "Interactive Menu Bar Preview";
-"settings_divider_preview_hint" = "Click the blank area below to preview collapsing";
+"settings_divider_preview_hint" = "Click the blank area above to preview collapsing";
 "about_icons_section" = "How the Two Icons Work";
 "about_main_icon_title" = "Main Icon (BarBay Capsule)";
 "about_main_icon_desc" = "Left-click to open the BarBay control deck; right-click for quick actions.";

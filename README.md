@@ -31,6 +31,29 @@ MacBook 刘海屏让顶部菜单栏的空间捉襟见肘：常驻应用一多，
 
 ---
 
+## 界面预览
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="images/preview-grid.png" width="360" alt="BarBay 网格磁贴控制台（深色模式）"><br>
+      <sub><b>网格磁贴控制台（深色模式）</b> · 快捷常驻泊位 + 分类胶囊</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="images/preview-list.png" width="360" alt="BarBay 紧凑列表模式（浅色模式）"><br>
+      <sub><b>紧凑列表模式（浅色模式）</b> · 分类标签 + 键盘导航</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="images/preview-settings.png" width="600" alt="BarBay 侧边栏偏好设置"><br>
+      <sub><b>原生侧边栏偏好设置</b> · 内置可交互菜单栏折叠预览条</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 快速安装
 
 ### 方式一：下载预编译 DMG

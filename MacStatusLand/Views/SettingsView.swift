@@ -64,7 +64,7 @@ struct SettingsView: View {
 
             detailColumn
         }
-        .frame(width: 640, height: 520)
+        .frame(width: 640, height: 560)
         .background(Color(nsColor: .windowBackgroundColor))
         .onAppear {
             refreshSystemStates()

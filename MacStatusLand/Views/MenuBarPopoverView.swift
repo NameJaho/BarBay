@@ -10,13 +10,19 @@ private enum DeckFilter: Hashable {
 
 @available(macOS 14.0, *)
 struct MenuBarPopoverView: View {
-    @State private var viewModel = MenuBarViewModel()
+    @State private var viewModel: MenuBarViewModel
+    private let skipInitialLoad: Bool
     @ObservedObject private var settings = SettingsService.shared
     @FocusState private var isSearchFocused: Bool
     @State private var selectedFilter: DeckFilter = .all
     @State private var selectedIconId: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
+
+    init(viewModel: MenuBarViewModel = MenuBarViewModel(), skipInitialLoad: Bool = false) {
+        _viewModel = State(initialValue: viewModel)
+        self.skipInitialLoad = skipInitialLoad
+    }
 
     private var isGridMode: Bool {
         settings.popoverLayoutMode != "list"
@@ -43,7 +49,9 @@ struct MenuBarPopoverView: View {
         }
         .frame(width: 372, height: 488)
         .task {
-            await viewModel.discoverIcons()
+            if !skipInitialLoad {
+                await viewModel.discoverIcons()
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .popoverDidOpen)) { _ in
             Task { await viewModel.refresh() }
