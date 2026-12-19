@@ -803,7 +803,9 @@ struct MenuBarPopoverView: View {
 
                     Text(
                         settings.clickEmptyMenuBarToToggle
-                            ? "footer_tip_empty_click".localized()
+                            ? (settings.emptyMenuBarClickMode == "double"
+                                ? "footer_tip_empty_double_click"
+                                : "footer_tip_empty_click").localized()
                             : (settings.autoHideLeftIcons ? "footer_left_hidden" : "footer_left_visible").localized()
                     )
                     .font(.system(size: 10.5))

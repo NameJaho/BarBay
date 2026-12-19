@@ -478,6 +478,36 @@ struct SettingsView: View {
                     subtitle: "settings.click_empty_menubar_toggle.hint".localized(),
                     isOn: $settings.clickEmptyMenuBarToToggle
                 )
+
+                if settings.clickEmptyMenuBarToToggle {
+                    cardDivider
+
+                    HStack(spacing: 12) {
+                        SettingsIconBadge(systemName: "hand.tap.fill", color: .blue)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("settings.empty_click_mode".localized())
+                                .font(.system(size: 13, weight: .medium))
+                            Text("settings.empty_click_mode.hint".localized())
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        Spacer(minLength: 8)
+
+                        Picker("", selection: $settings.emptyMenuBarClickMode) {
+                            Text("settings.empty_click_single".localized()).tag("single")
+                            Text("settings.empty_click_double".localized()).tag("double")
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .frame(width: 128)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .transition(.opacity)
+                }
             }
 
             SettingsGroupCard(title: "about_icons_section".localized()) {

@@ -46,7 +46,8 @@
 "click_failed" = "唤起应用失败";
 
 /* Popover Footer */
-"footer_tip_empty_click" = "轻点菜单栏空白处快速折叠/展开";
+"footer_tip_empty_click" = "单击菜单栏空白处快速折叠/展开";
+"footer_tip_empty_double_click" = "双击菜单栏空白处快速折叠/展开";
 "footer_left_hidden" = "左侧已收起";
 "footer_left_visible" = "左侧已展开";
 "footer_hidden_count" = "%lld 个已隐藏";
@@ -91,7 +92,11 @@
 "settings.auto_hide_left_icons" = "折叠分界左侧图标";
 "settings.auto_hide_left_icons.hint" = "启用后自动将分界图标左侧的全部图标收起，释放顶部空间";
 "settings.click_empty_menubar_toggle" = "点击菜单栏空白处切换";
-"settings.click_empty_menubar_toggle.hint" = "轻点顶部菜单栏任意空白区域即可切换折叠或展开";
+"settings.click_empty_menubar_toggle.hint" = "点击顶部菜单栏任意空白区域即可切换折叠或展开";
+"settings.empty_click_mode" = "空白处触发方式";
+"settings.empty_click_mode.hint" = "单击响应更快，双击可避免误触";
+"settings.empty_click_single" = "单击";
+"settings.empty_click_double" = "双击";
 "toggle_hide_left" = "折叠左侧图标";
 "toggle_show_left" = "展开左侧图标";
 "settings_divider_preview" = "实时菜单栏交互预览";
@@ -137,4 +142,5 @@
 "divider_hint_dismiss" = "开始使用";
 "main_icon_tooltip" = "BarBay — 打开状态栏收纳台";
 "divider_icon_tooltip" = "点击折叠左侧图标 · 按住 ⌘ 拖动调整分界";
-"divider_icon_tooltip_active" = "左侧图标已折叠 · 点击菜单栏空白处即可展开";
+"divider_icon_tooltip_active" = "左侧图标已折叠 · 单击菜单栏空白处即可展开";
+"divider_icon_tooltip_active_double" = "左侧图标已折叠 · 双击菜单栏空白处即可展开";

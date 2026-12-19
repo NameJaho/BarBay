@@ -31,6 +31,9 @@ struct AppSettings: Codable {
     /// 点击菜单栏空白处切换显示/隐藏左侧图标
     var clickEmptyMenuBarToToggle: Bool = true
 
+    /// 菜单栏空白处触发方式 ("single" = 单击, "double" = 双击)
+    var emptyMenuBarClickMode: String = "single"
+
     /// Popover 图标布局模式 ("grid" 或 "list")
     var popoverLayoutMode: String = "grid"
 
@@ -50,6 +53,7 @@ struct AppSettings: Codable {
         hasCompletedFirstLaunch = try container.decodeIfPresent(Bool.self, forKey: .hasCompletedFirstLaunch) ?? false
         autoHideLeftIcons = try container.decodeIfPresent(Bool.self, forKey: .autoHideLeftIcons) ?? false
         clickEmptyMenuBarToToggle = try container.decodeIfPresent(Bool.self, forKey: .clickEmptyMenuBarToToggle) ?? true
+        emptyMenuBarClickMode = try container.decodeIfPresent(String.self, forKey: .emptyMenuBarClickMode) ?? "single"
         popoverLayoutMode = try container.decodeIfPresent(String.self, forKey: .popoverLayoutMode) ?? "grid"
         hasSeenDividerHint = try container.decodeIfPresent(Bool.self, forKey: .hasSeenDividerHint) ?? false
     }

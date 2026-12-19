@@ -33,6 +33,9 @@ class PlaceholderService: NSObject {
     private var globalMouseDownMonitor: Any?
     private var globalMouseUpMonitor: Any?
     private var pendingEmptyClickLocation: NSPoint?
+    private var lastEmptyClickDate: Date = .distantPast
+    private var lastEmptyClickLocation: NSPoint = .zero
+    private var lastDividerClickDate: Date = .distantPast
     private var lastToggleDate: Date = .distantPast
     private var isTemporarilyRevealing: Bool = false
 
@@ -144,13 +147,29 @@ class PlaceholderService: NSObject {
         updateDividerTooltip()
     }
 
-    /// 点击 divider 或菜单栏空白处 → 切换显示/隐藏（带 180ms 防抖，避免双重触发）
+    /// 点击 divider 或展开态的菜单栏空白区 → 切换显示/隐藏（带 180ms 防抖，并遵循单击/双击配置）
     @objc private func dividerClicked() {
         // 按住 ⌘ 拖动分界图标时不触发切换
         if let flags = NSApp.currentEvent?.modifierFlags,
            !flags.intersection([.command, .option, .control, .shift]).isEmpty {
             return
         }
+
+        let settings = SettingsService.shared
+        // 处于隐藏态时，divider 撑开为 10000pt 充当菜单栏空白区：若用户设为「双击切换」，这里也要求双击
+        if settings.autoHideLeftIcons && settings.clickEmptyMenuBarToToggle && settings.emptyMenuBarClickMode == "double" {
+            let now = Date()
+            let clickCount = NSApp.currentEvent?.clickCount ?? 1
+            let isDouble = clickCount >= 2 || now.timeIntervalSince(lastDividerClickDate) <= NSEvent.doubleClickInterval
+            if isDouble {
+                lastDividerClickDate = .distantPast
+                toggleHideWithDebounce()
+            } else {
+                lastDividerClickDate = now
+            }
+            return
+        }
+
         toggleHideWithDebounce()
     }
 
@@ -225,8 +244,25 @@ class PlaceholderService: NSObject {
         // 超过 5pt 视为拖拽操作，不切换隐藏状态
         guard distance <= 5.0 else { return }
 
-        DispatchQueue.main.async { [weak self] in
-            self?.toggleHideWithDebounce()
+        if SettingsService.shared.emptyMenuBarClickMode == "double" {
+            let now = Date()
+            let withinInterval = now.timeIntervalSince(lastEmptyClickDate) <= NSEvent.doubleClickInterval
+            let withinDistance = hypot(upLocation.x - lastEmptyClickLocation.x, upLocation.y - lastEmptyClickLocation.y) <= 8.0
+            let isDoubleClick = event.clickCount >= 2 || (withinInterval && withinDistance)
+
+            if isDoubleClick {
+                lastEmptyClickDate = .distantPast
+                DispatchQueue.main.async { [weak self] in
+                    self?.toggleHideWithDebounce()
+                }
+            } else {
+                lastEmptyClickDate = now
+                lastEmptyClickLocation = upLocation
+            }
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.toggleHideWithDebounce()
+            }
         }
     }
 
@@ -423,8 +459,15 @@ class PlaceholderService: NSObject {
 
     private func updateDividerTooltip() {
         guard let button = dividerItem?.button else { return }
-        let enabled = SettingsService.shared.autoHideLeftIcons
-        button.toolTip = (enabled ? "divider_icon_tooltip_active" : "divider_icon_tooltip").localized()
+        let settings = SettingsService.shared
+        if settings.autoHideLeftIcons {
+            let key = (settings.clickEmptyMenuBarToToggle && settings.emptyMenuBarClickMode == "double")
+                ? "divider_icon_tooltip_active_double"
+                : "divider_icon_tooltip_active"
+            button.toolTip = key.localized()
+        } else {
+            button.toolTip = "divider_icon_tooltip".localized()
+        }
     }
 
     // MARK: - 首次使用引导

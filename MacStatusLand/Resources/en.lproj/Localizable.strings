@@ -47,6 +47,7 @@
 
 /* Popover Footer */
 "footer_tip_empty_click" = "Click empty menu bar space to toggle";
+"footer_tip_empty_double_click" = "Double-click empty menu bar space to toggle";
 "footer_left_hidden" = "Left collapsed";
 "footer_left_visible" = "Left visible";
 "footer_hidden_count" = "%lld hidden";
@@ -92,6 +93,10 @@
 "settings.auto_hide_left_icons.hint" = "Automatically tucks away all menu bar icons to the left of the divider";
 "settings.click_empty_menubar_toggle" = "Click Empty Menu Bar to Toggle";
 "settings.click_empty_menubar_toggle.hint" = "Click any blank space in the top menu bar to collapse or reveal icons";
+"settings.empty_click_mode" = "Trigger Gesture";
+"settings.empty_click_mode.hint" = "Single-click for speed, double-click to prevent accidental toggles";
+"settings.empty_click_single" = "Single";
+"settings.empty_click_double" = "Double";
 "toggle_hide_left" = "Collapse Left Icons";
 "toggle_show_left" = "Reveal Left Icons";
 "settings_divider_preview" = "Interactive Menu Bar Preview";
@@ -138,3 +143,4 @@
 "main_icon_tooltip" = "BarBay — Open status bar deck";
 "divider_icon_tooltip" = "Click to collapse left icons · Hold ⌘ and drag to adjust";
 "divider_icon_tooltip_active" = "Left icons collapsed · Click empty menu bar space to reveal";
+"divider_icon_tooltip_active_double" = "Left icons collapsed · Double-click empty menu bar space to reveal";

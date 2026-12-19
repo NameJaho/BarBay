@@ -128,6 +128,14 @@ class SettingsService: ObservableObject {
         }
     }
 
+    var emptyMenuBarClickMode: String {
+        get { settings.emptyMenuBarClickMode }
+        set {
+            settings.emptyMenuBarClickMode = newValue
+            save()
+        }
+    }
+
     var popoverLayoutMode: String {
         get { settings.popoverLayoutMode }
         set {
