@@ -1,84 +1,143 @@
-/* Menu Bar */
-"status_bar_icon" = "状态栏图标";
+/* BarBay Core */
+"status_bar_icon" = "状态栏收纳";
 "icons_count" = "%lld 个图标";
-
-/* Settings */
-"settings" = "设置";
-"settings_description" = "MacStatusLand 偏好设置";
-"launch_at_login" = "开机启动";
-"auto_refresh" = "自动刷新";
-"show_system_apps" = "显示系统应用";
-"language" = "语言";
-"off" = "关闭";
-"seconds" = "%lld 秒";
-"section_display" = "显示";
-"section_general" = "通用";
-
-/* States */
-"no_icons" = "暂无图标";
-"refresh_hint" = "点击刷新按钮获取状态栏图标";
-"click_hint" = "点击图标触发对应操作";
-"error_title" = "无法获取状态栏图标";
-"open_settings" = "打开系统设置";
-
-/* Context Menu */
-"settings_menu" = "设置";
-"quit_menu" = "退出";
-
-/* V2.0.0 */
-"search_placeholder" = "搜索图标...";
-"launch_at_login" = "开机自启";
-"auto_close_focus_loss" = "失焦自动关闭";
-"show_system_apps" = "显示系统图标";
-"general_section" = "通用设置";
-"language_section" = "语言设置";
-"app_language" = "应用语言";
-"pinned_label" = "置顶";
-"no_permission" = "无辅助功能权限";
-"no_icons_found" = "未找到状态栏图标";
-"open_settings" = "打开系统设置";
-"refresh" = "刷新";
-"settings" = "设置";
-"quit" = "退出";
-
-/* V2.1.0 - Quit Actions */
-"context_pin" = "置顶";
-"context_unpin" = "取消置顶";
-"context_hide" = "隐藏";
-"context_quit_app" = "退出";
-"context_force_quit_app" = "强制退出";
-"quit_all_button" = "全部退出";
-"quit_all_alert_title" = "强制退出全部应用？";
-"quit_all_alert_message" = "将强制退出 %lld 个应用：%@。未保存的数据可能丢失。";
-"quit_all_alert_message_more" = "将强制退出 %lld 个应用：%@ 等。未保存的数据可能丢失。";
-"quit_all_confirm" = "强制退出";
+"settings_window_title" = "BarBay 偏好设置";
+"settings_menu" = "偏好设置...";
+"quit_menu" = "退出 BarBay";
+"refresh" = "刷新列表";
 "cancel" = "取消";
+
+/* Popover Control Deck */
+"deck_subtitle_active" = "%lld 个活跃应用";
+"deck_subtitle_scanning" = "正在扫描菜单栏...";
+"deck_view_grid" = "网格卡片";
+"deck_view_list" = "紧凑列表";
+"deck_collapse_title_hidden" = "左侧图标已折叠";
+"deck_collapse_title_visible" = "折叠左侧图标";
+"deck_collapse_subtitle_hidden" = "点击此处或菜单栏空白处恢复显示";
+"deck_collapse_subtitle_visible" = "一键收起分界左侧的常驻图标";
+"deck_filter_all" = "全部";
+"deck_filter_pinned" = "常驻";
+
+/* Popover Search & Sections */
+"search_placeholder" = "快速检索应用或图标...";
+"clear_search" = "清空搜索";
+"pinned_section_title" = "快捷常驻";
+"pinned_label" = "常驻";
 
 /* Categories */
 "category_system" = "系统";
-"category_third_party" = "第三方";
+"category_third_party" = "应用";
 "category_network" = "网络";
-"category_media" = "媒体";
-"category_utility" = "工具";
+"category_media" = "影音";
+"category_utility" = "效率";
 
-/* 设置 - 自动隐藏左侧图标 */
-"settings.auto_hide_left_icons" = "自动隐藏左侧图标";
-"settings.auto_hide_left_icons.hint" = "提示：菜单栏出现一个「侧栏」图标，点击即可隐藏其左侧所有图标；也可按住 ⌘ Command 拖动该图标调整分界位置。";
-"toggle_hide_left" = "隐藏左侧";
-"toggle_show_left" = "显示左侧";
+/* Popover States & Feedback */
+"discovering_icons" = "正在读取菜单栏图标...";
+"no_permission" = "尚未获得辅助功能授权";
+"no_permission_hint" = "前往「系统设置 → 隐私与安全性 → 辅助功能」勾选 BarBay；若重装或更新后失效，请先点减号删除旧项再重新添加。";
+"open_settings" = "前往系统设置";
+"recheck_permission" = "重新检测";
+"reveal_app_in_finder" = "在访达中定位应用";
+"no_icons_found" = "当前没有可纳管的图标";
+"no_icons_found_hint" = "当后台运行带菜单栏图标的应用时，会自动呈现在此";
+"search_empty_title" = "没有找到匹配项";
+"search_empty_hint" = "换个关键字试试，或切换回全部分类";
+"click_icon_not_found" = "该图标已离开菜单栏";
+"click_failed" = "唤起应用失败";
 
-/* 设置 - 关于图标 */
-"about_icons_section" = "关于菜单栏图标";
-"about_main_icon_title" = "主图标（列表图标）";
-"about_main_icon_desc" = "点击打开 MacStatusLand 弹窗，查看被刘海遮挡的第三方应用图标；右键弹出「设置 / 退出」菜单。";
-"about_divider_icon_title" = "分界图标（侧栏图标）";
-"about_divider_icon_desc" = "点击即可一键隐藏 / 恢复其左侧的所有菜单栏图标；按住 ⌘ Command 拖动可调整分界位置。";
-"about_order_warning" = "请保持主图标位于分界图标的右侧，否则开启隐藏时主图标也会被挤出屏幕。可按住 ⌘ Command 拖动图标调整顺序。";
+/* Popover Footer */
+"footer_tip_empty_click" = "轻点菜单栏空白处快速折叠/展开";
+"footer_left_hidden" = "左侧已收起";
+"footer_left_visible" = "左侧已展开";
+"footer_hidden_count" = "%lld 个已隐藏";
 
-/* Divider 引导 & Tooltip */
-"divider_hint_title" = "隐藏左侧图标";
-"divider_hint_body" = "点击此图标：隐藏其左侧所有菜单栏图标。\n按住 ⌘ Command 拖动：调整分界位置。\n再次显示：打开弹窗顶部的开关，或点击此图标。\n\n⚠️ 请确保 MSL 主图标（≡）位于此图标的右边，否则开启后主图标也会被挤出屏幕。";
-"divider_hint_dismiss" = "知道了";
-"main_icon_tooltip" = "MacStatusLand — 点击查看被隐藏的图标";
-"divider_icon_tooltip" = "点击隐藏左侧图标 · 按住 ⌘ 拖动可调整分界";
-"divider_icon_tooltip_active" = "左侧图标已隐藏 · 在弹窗顶部可切换";
+/* Context Menu & Batch Quit */
+"context_pin" = "设为常驻";
+"context_unpin" = "移出常驻";
+"context_hide" = "从面板隐藏";
+"context_quit_app" = "退出应用";
+"context_force_quit_app" = "强制退出";
+"quit_all_button" = "批量清理后台应用";
+"quit_all_inline_prompt" = "确认强制退出 %lld 个第三方应用？";
+"quit_all_confirm_short" = "确认退出";
+"quitting_progress_help" = "正在退出 %lld/%lld";
+
+/* Settings Sidebar */
+"settings_nav_general" = "通用";
+"settings_nav_divider" = "分界与折叠";
+"settings_nav_bay" = "图标收纳";
+"settings_nav_about" = "关于";
+
+/* Settings - General */
+"settings_general_header" = "通用与交互";
+"settings_general_subheader" = "管理权限状态、默认视图与基础启动行为";
+"permission_granted_title" = "辅助功能权限正常";
+"permission_granted_desc" = "BarBay 已获授权，可实时读取并唤起菜单栏图标。";
+"general_section" = "启动与窗口";
+"launch_at_login" = "登录时自动启动";
+"launch_at_login_desc" = "开机进入桌面后自动常驻顶部菜单栏";
+"auto_close_focus_loss" = "切出时自动收起面板";
+"auto_close_focus_loss_desc" = "焦点切换到其他应用时自动隐藏 BarBay 面板";
+"show_system_apps" = "纳管 Apple 系统图标";
+"show_system_apps_desc" = "在面板中一并显示系统自带的状态栏项目";
+"appearance_section" = "视图与语言";
+"default_layout_mode" = "默认面板布局";
+"default_layout_mode_desc" = "自由选择直观网格卡片或紧凑单列视图";
+"app_language" = "界面语言";
+"app_language_desc" = "实时切换中英文，无需重启";
+
+/* Settings - Divider & Collapse */
+"settings_divider_header" = "分界与折叠";
+"settings_divider_subheader" = "配置刘海屏防遮挡分界线与菜单栏空白处交互";
+"settings_divider_controls" = "折叠控制";
+"settings.auto_hide_left_icons" = "折叠分界左侧图标";
+"settings.auto_hide_left_icons.hint" = "启用后自动将分界图标左侧的全部图标收起，释放顶部空间";
+"settings.click_empty_menubar_toggle" = "点击菜单栏空白处切换";
+"settings.click_empty_menubar_toggle.hint" = "轻点顶部菜单栏任意空白区域即可切换折叠或展开";
+"toggle_hide_left" = "折叠左侧图标";
+"toggle_show_left" = "展开左侧图标";
+"settings_divider_preview" = "实时菜单栏交互预览";
+"settings_divider_preview_hint" = "点击下方预览条空白区体验折叠效果";
+"about_icons_section" = "双图标分工";
+"about_main_icon_title" = "主控图标（BarBay 胶囊）";
+"about_main_icon_desc" = "左键唤出 BarBay 控制台查看并操作全部收纳图标，右键呼出快捷菜单。";
+"about_divider_icon_title" = "分界图标（侧栏锚点）";
+"about_divider_icon_desc" = "决定折叠边界位置；按住 ⌘ Command 拖动可自由调整分界点。";
+"about_order_warning" = "务必让 BarBay 胶囊图标位于分界图标右侧，否则开启折叠时主控图标也会被一同收起。";
+"diagram_hidden_zone" = "← 折叠收纳区";
+"diagram_divider_left_of_main" = "分界锚点需在主图标左侧";
+
+/* Settings - Bay Management */
+"settings_bay_header" = "图标收纳";
+"settings_bay_subheader" = "统一管理常驻快捷图标与已隐藏的菜单栏项目";
+"pinned_manage_section" = "快捷常驻";
+"pinned_manage_empty" = "尚未设置常驻图标，可在面板中悬停卡片点击图钉或右键添加。";
+"hidden_manage_section" = "已隐藏项目";
+"hidden_manage_empty" = "当前没有被隐藏的图标，右键选择「从面板隐藏」的图标会集中在此。";
+"restore_icon" = "恢复显示";
+"restore_all_hidden" = "全部恢复";
+
+/* Settings - About */
+"settings_about_header" = "关于 BarBay";
+"about_tagline" = "为刘海屏打造的 macOS 状态栏图标收纳港湾";
+"about_links_section" = "开源仓库与支持";
+"about_repo_subtitle" = "github.com/NameJaho/BarBay";
+"about_feedback" = "提交建议与反馈";
+"about_feedback_desc" = "前往 GitHub Issues 报告问题或提出新功能想法";
+"about_license_title" = "MIT 开源许可";
+"about_license_desc" = "由 NameJaho 维护与重构，基于开源 MIT 协议发布（完整版权声明见仓库 LICENSE）。";
+"about_maintenance_section" = "配置维护";
+"reset_settings_title" = "重置全部偏好";
+"reset_settings_desc" = "清空常驻与隐藏记录，恢复出厂默认配置";
+"reset_settings_button" = "重置";
+"reset_settings_confirm" = "确认重置";
+
+/* Onboarding Hint & Tooltips */
+"divider_hint_title" = "BarBay 分界锚点已就位";
+"divider_hint_subtitle" = "轻点空白处即可一键折叠或展开菜单栏";
+"divider_hint_body" = "• 轻点此图标或菜单栏空白处：折叠 / 展开左侧图标\n• 按住 ⌘ 拖动：自由设定折叠边界\n• 保持 BarBay 胶囊图标位于此图标右侧";
+"divider_hint_dismiss" = "开始使用";
+"main_icon_tooltip" = "BarBay — 打开状态栏收纳台";
+"divider_icon_tooltip" = "点击折叠左侧图标 · 按住 ⌘ 拖动调整分界";
+"divider_icon_tooltip_active" = "左侧图标已折叠 · 点击菜单栏空白处即可展开";

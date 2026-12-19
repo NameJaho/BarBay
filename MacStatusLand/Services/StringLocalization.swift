@@ -32,14 +32,16 @@ private enum LocalizationBundleResolver {
 
         // 候选根目录：
         // 1. Bundle.main.resourceURL —— .app 打包场景 (Contents/Resources/<lang>.lproj/)
-        // 2. Bundle.main.resourceURL/MacStatusLand_MacStatusLand.bundle —— swift run 场景（SPM 生成的资源 bundle）
+        // 2. SPM 生成的资源 bundle（BarBay_BarBay.bundle / 兼容旧版 bundle）
         // 3. Bundle.main.bundleURL —— 兜底（可执行文件同级）
         var candidates: [URL] = []
         if let resourceURL = Bundle.main.resourceURL {
             candidates.append(resourceURL)
+            candidates.append(resourceURL.appendingPathComponent("BarBay_BarBay.bundle"))
             candidates.append(resourceURL.appendingPathComponent("MacStatusLand_MacStatusLand.bundle"))
         }
         candidates.append(Bundle.main.bundleURL)
+        candidates.append(Bundle.main.bundleURL.appendingPathComponent("BarBay_BarBay.bundle"))
         candidates.append(Bundle.main.bundleURL.appendingPathComponent("MacStatusLand_MacStatusLand.bundle"))
 
         for root in candidates {

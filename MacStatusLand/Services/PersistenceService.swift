@@ -10,10 +10,16 @@ class PersistenceService {
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
     
-    /// 应用支持目录
+    /// 应用支持目录（BarBay，首次升级自动迁移旧 MacStatusLand 配置）
     private var appSupportDirectory: URL {
         fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("BarBay")
+    }
+
+    private var legacySettingsURL: URL {
+        fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("MacStatusLand")
+            .appendingPathComponent("settings.json")
     }
     
     /// 设置文件路径
@@ -24,6 +30,7 @@ class PersistenceService {
     private init() {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         ensureDirectoryExists()
+        migrateLegacySettingsIfNeeded()
     }
     
     // MARK: - 目录管理
@@ -31,6 +38,15 @@ class PersistenceService {
     /// 确保目录存在
     private func ensureDirectoryExists() {
         try? fileManager.createDirectory(at: appSupportDirectory, withIntermediateDirectories: true)
+    }
+
+    /// 自动迁移旧版 MacStatusLand 设置文件，保留原有置顶/隐藏与偏好
+    private func migrateLegacySettingsIfNeeded() {
+        guard !fileManager.fileExists(atPath: settingsURL.path),
+              fileManager.fileExists(atPath: legacySettingsURL.path) else {
+            return
+        }
+        try? fileManager.copyItem(at: legacySettingsURL, to: settingsURL)
     }
     
     // MARK: - 设置读写

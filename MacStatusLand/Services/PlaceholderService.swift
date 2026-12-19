@@ -20,7 +20,7 @@ class PlaceholderService: NSObject {
     static let shared = PlaceholderService()
 
     /// autosaveName：让系统持久化用户 ⌘ 拖动后 divider 的位置
-    private static let autosaveName = "MacStatusLand.HideDivider"
+    private static let autosaveName = "BarBay.HideDivider"
 
     /// 撑开挤压左侧图标时使用的宽度（参考 Ice）
     private static let expandedLength: CGFloat = 10_000
@@ -28,6 +28,13 @@ class PlaceholderService: NSObject {
     private var dividerItem: NSStatusItem?
     private var cancellables = Set<AnyCancellable>()
     private var hintPopover: NSPopover?
+
+    // 点击菜单栏空白处切换显示/隐藏所需的监听与状态
+    private var globalMouseDownMonitor: Any?
+    private var globalMouseUpMonitor: Any?
+    private var pendingEmptyClickLocation: NSPoint?
+    private var lastToggleDate: Date = .distantPast
+    private var isTemporarilyRevealing: Bool = false
 
     private override init() {
         super.init()
@@ -40,6 +47,7 @@ class PlaceholderService: NSObject {
             DispatchQueue.main.async {
                 self?.handleSettingChanged()
                 self?.updateDividerTooltip()
+                self?.syncEmptyClickMonitor()
             }
         }.store(in: &cancellables)
     }
@@ -51,6 +59,7 @@ class PlaceholderService: NSObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in
+            self?.stopEmptyClickMonitor()
             if let item = self?.dividerItem {
                 item.length = 0
                 NSStatusBar.system.removeStatusItem(item)
@@ -63,6 +72,7 @@ class PlaceholderService: NSObject {
         _ = mainButton   // 保留参数用于 API 兼容
 
         createDivider()
+        syncEmptyClickMonitor()
 
         // 启动时延迟应用设置，等菜单栏布局稳定
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
@@ -134,9 +144,238 @@ class PlaceholderService: NSObject {
         updateDividerTooltip()
     }
 
-    /// 点击 divider → 切换自动隐藏（开→关，关→开）
+    /// 点击 divider 或菜单栏空白处 → 切换显示/隐藏（带 180ms 防抖，避免双重触发）
     @objc private func dividerClicked() {
+        // 按住 ⌘ 拖动分界图标时不触发切换
+        if let flags = NSApp.currentEvent?.modifierFlags,
+           !flags.intersection([.command, .option, .control, .shift]).isEmpty {
+            return
+        }
+        toggleHideWithDebounce()
+    }
+
+    private func toggleHideWithDebounce() {
+        let now = Date()
+        guard now.timeIntervalSince(lastToggleDate) > 0.18 else { return }
+        lastToggleDate = now
         SettingsService.shared.autoHideLeftIcons.toggle()
+    }
+
+    // MARK: - 点击菜单栏空白处切换显示/隐藏
+
+    private func syncEmptyClickMonitor() {
+        if SettingsService.shared.clickEmptyMenuBarToToggle {
+            startEmptyClickMonitor()
+        } else {
+            stopEmptyClickMonitor()
+        }
+    }
+
+    private func startEmptyClickMonitor() {
+        guard globalMouseDownMonitor == nil, globalMouseUpMonitor == nil else { return }
+
+        globalMouseDownMonitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+            self?.handleGlobalMouseDown(event)
+        }
+
+        globalMouseUpMonitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseUp) { [weak self] event in
+            self?.handleGlobalMouseUp(event)
+        }
+    }
+
+    private func stopEmptyClickMonitor() {
+        if let down = globalMouseDownMonitor {
+            NSEvent.removeMonitor(down)
+            globalMouseDownMonitor = nil
+        }
+        if let up = globalMouseUpMonitor {
+            NSEvent.removeMonitor(up)
+            globalMouseUpMonitor = nil
+        }
+        pendingEmptyClickLocation = nil
+    }
+
+    private func handleGlobalMouseDown(_ event: NSEvent) {
+        pendingEmptyClickLocation = nil
+
+        guard SettingsService.shared.clickEmptyMenuBarToToggle else { return }
+        guard !isTemporarilyRevealing else { return }
+
+        // 忽略带修饰键的点击（如 ⌘ 拖动状态栏图标）
+        let relevantModifiers: NSEvent.ModifierFlags = [.command, .option, .control, .shift]
+        guard event.modifierFlags.intersection(relevantModifiers).isEmpty else { return }
+
+        let mouseLocation = NSEvent.mouseLocation
+        guard isPointInEmptyMenuBarArea(mouseLocation) else { return }
+
+        pendingEmptyClickLocation = mouseLocation
+    }
+
+    private func handleGlobalMouseUp(_ event: NSEvent) {
+        guard let downLocation = pendingEmptyClickLocation else { return }
+        pendingEmptyClickLocation = nil
+
+        guard SettingsService.shared.clickEmptyMenuBarToToggle else { return }
+
+        let relevantModifiers: NSEvent.ModifierFlags = [.command, .option, .control, .shift]
+        guard event.modifierFlags.intersection(relevantModifiers).isEmpty else { return }
+
+        let upLocation = NSEvent.mouseLocation
+        let distance = hypot(upLocation.x - downLocation.x, upLocation.y - downLocation.y)
+        // 超过 5pt 视为拖拽操作，不切换隐藏状态
+        guard distance <= 5.0 else { return }
+
+        DispatchQueue.main.async { [weak self] in
+            self?.toggleHideWithDebounce()
+        }
+    }
+
+    /// 判断屏幕坐标点（AppKit 左下原点）是否位于菜单栏的真正空白区域
+    private func isPointInEmptyMenuBarArea(_ mouseLocation: NSPoint) -> Bool {
+        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouseLocation) }) else {
+            return false
+        }
+
+        // 1. 检查是否位于该屏幕顶部菜单栏高度带内
+        let topInset = screen.frame.maxY - screen.visibleFrame.maxY
+        let barHeight = topInset > 0 ? topInset : NSStatusBar.system.thickness
+        guard mouseLocation.y >= screen.frame.maxY - barHeight,
+              mouseLocation.y <= screen.frame.maxY else {
+            return false
+        }
+
+        // 2. 刘海屏检查：若存在 auxiliaryTopLeftArea / auxiliaryTopRightArea，需位于有效菜单栏区域内（跳过物理刘海区）
+        if let leftArea = screen.auxiliaryTopLeftArea,
+           let rightArea = screen.auxiliaryTopRightArea {
+            if !leftArea.contains(mouseLocation) && !rightArea.contains(mouseLocation) {
+                return false
+            }
+        }
+
+        // 3. 若当前应用自身 Popover 处于展开状态，点击空白处只用于关闭 Popover，不误触切换
+        if hasOwnOpenPopover() {
+            return false
+        }
+
+        // 转换到 CoreGraphics 坐标（主屏幕左上角为原点，兼容多显示器）
+        guard let primaryHeight = NSScreen.screens.first?.frame.height else { return false }
+        let cgPoint = CGPoint(x: mouseLocation.x, y: primaryHeight - mouseLocation.y)
+
+        // 4. 检查 Window Server 窗口列表：
+        //    - layer 101 (popUpMenu)：若有下拉菜单展开，此次点击用于收起菜单，不切换
+        //    - layer 25 (statusWindow)：若命中任意状态栏图标（除自身展开的 10000pt 分界占位外），不切换
+        if isPointOverStatusItemOrOpenMenu(cgPoint: cgPoint) {
+            return false
+        }
+
+        // 5. 检查是否命中前台应用左侧菜单栏项（Apple / 文件 / 编辑 / 视图 / 帮助等）
+        if isPointOverFrontmostAppMenuBarItem(cgPoint: cgPoint, screen: screen) {
+            return false
+        }
+
+        return true
+    }
+
+    private func hasOwnOpenPopover() -> Bool {
+        for window in NSApp.windows where window.isVisible {
+            let className = NSStringFromClass(type(of: window))
+            if className.contains("Popover") {
+                return true
+            }
+        }
+        return false
+    }
+
+    private func isPointOverStatusItemOrOpenMenu(cgPoint: CGPoint) -> Bool {
+        let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+        guard let windowList = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else {
+            return false
+        }
+
+        let statusLayer = Int(CGWindowLevelForKey(.statusWindow))       // 25
+        let popupMenuLayer = Int(CGWindowLevelForKey(.popUpMenuWindow)) // 101
+        let ownPID = ProcessInfo.processInfo.processIdentifier
+
+        for info in windowList {
+            let layer = info[kCGWindowLayer as String] as? Int ?? 0
+
+            // 有展开的系统/应用下拉菜单
+            if layer == popupMenuLayer {
+                return true
+            }
+
+            guard layer == statusLayer else { continue }
+            guard let boundsDict = info[kCGWindowBounds as String] as? [String: Any],
+                  let x = boundsDict["X"] as? CGFloat,
+                  let y = boundsDict["Y"] as? CGFloat,
+                  let w = boundsDict["Width"] as? CGFloat,
+                  let h = boundsDict["Height"] as? CGFloat else {
+                continue
+            }
+
+            // 自身展开的超宽 divider（10,000pt）本身就是菜单栏空白区，跳过排除
+            let ownerPID = info[kCGWindowOwnerPID as String] as? pid_t ?? 0
+            if ownerPID == ownPID && w > 500 {
+                continue
+            }
+
+            let rect = CGRect(x: x, y: y, width: w, height: h)
+            if rect.contains(cgPoint) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private func isPointOverFrontmostAppMenuBarItem(cgPoint: CGPoint, screen: NSScreen) -> Bool {
+        guard let frontApp = NSWorkspace.shared.frontmostApplication else {
+            return false
+        }
+
+        // 未授权辅助功能时，左侧 360pt 视为保守菜单保护区
+        guard AccessibilityService.shared.isAccessibilityTrusted else {
+            return (cgPoint.x - screen.frame.minX) < 360
+        }
+
+        let appElement = AXUIElementCreateApplication(frontApp.processIdentifier)
+        var menuBarObj: AnyObject?
+        guard AXUIElementCopyAttributeValue(appElement, kAXMenuBarAttribute as CFString, &menuBarObj) == .success,
+              let menuBarRef = menuBarObj,
+              CFGetTypeID(menuBarRef) == AXUIElementGetTypeID() else {
+            return false
+        }
+        let menuBar = unsafeBitCast(menuBarRef, to: AXUIElement.self)
+
+        var childrenObj: AnyObject?
+        guard AXUIElementCopyAttributeValue(menuBar, kAXChildrenAttribute as CFString, &childrenObj) == .success,
+              let children = childrenObj as? [AXUIElement] else {
+            return false
+        }
+
+        for child in children {
+            var posObj: AnyObject?
+            var sizeObj: AnyObject?
+            guard AXUIElementCopyAttributeValue(child, kAXPositionAttribute as CFString, &posObj) == .success,
+                  AXUIElementCopyAttributeValue(child, kAXSizeAttribute as CFString, &sizeObj) == .success,
+                  let posRef = posObj,
+                  let sizeRef = sizeObj,
+                  CFGetTypeID(posRef) == AXValueGetTypeID(),
+                  CFGetTypeID(sizeRef) == AXValueGetTypeID() else {
+                continue
+            }
+
+            var origin = CGPoint.zero
+            var size = CGSize.zero
+            AXValueGetValue(unsafeBitCast(posRef, to: AXValue.self), .cgPoint, &origin)
+            AXValueGetValue(unsafeBitCast(sizeRef, to: AXValue.self), .cgSize, &size)
+
+            // 预留 4pt 边缘安全缓冲，防止点到菜单文字边缘误触
+            let itemRect = CGRect(origin: origin, size: size).insetBy(dx: -4, dy: -2)
+            if itemRect.contains(cgPoint) {
+                return true
+            }
+        }
+        return false
     }
 
     // MARK: - 临时抬起
@@ -150,15 +389,17 @@ class PlaceholderService: NSObject {
             return
         }
         // 记住原长度并收起
+        isTemporarilyRevealing = true
         let originalLength = item.length
         item.length = NSStatusItem.squareLength
 
         // 等菜单栏布局稳定后触发 action
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
             action()
             // 兜底：action 完成后延迟恢复隐藏；popover-only app 的 popover 需要用户点外部关闭，
             // 若立刻恢复 length 会瞬间把 popover 挤走。等 1.5s 让 popover 显示稳定
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                self?.isTemporarilyRevealing = false
                 // 用户可能在此期间自己切换了隐藏状态；仅当仍应隐藏时才恢复长度
                 if SettingsService.shared.autoHideLeftIcons {
                     item.length = originalLength
@@ -196,7 +437,7 @@ class PlaceholderService: NSObject {
         let popover = NSPopover()
         popover.behavior = .transient
         popover.animates = true
-        popover.contentSize = NSSize(width: 300, height: 180)
+        popover.contentSize = NSSize(width: 316, height: 224)
 
         let host = NSHostingController(rootView: DividerHintView(onDismiss: { [weak self] in
             self?.dismissHint()
@@ -208,8 +449,8 @@ class PlaceholderService: NSObject {
 
         SettingsService.shared.hasSeenDividerHint = true
 
-        // 兜底：10 秒后自动关闭
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10.0) { [weak self] in
+        // 兜底：12 秒后自动关闭
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12.0) { [weak self] in
             self?.dismissHint()
         }
     }
@@ -220,6 +461,7 @@ class PlaceholderService: NSObject {
     }
 
     deinit {
+        stopEmptyClickMonitor()
         if let item = dividerItem {
             NSStatusBar.system.removeStatusItem(item)
         }
@@ -233,17 +475,60 @@ private struct DividerHintView: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: "sidebar.left")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
-                Text("divider_hint_title".localized())
-                    .font(.system(size: 14, weight: .semibold))
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 9) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(Color.purple.opacity(0.14))
+                        .frame(width: 28, height: 28)
+                    Image(systemName: "sidebar.left")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.purple)
+                }
+
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("divider_hint_title".localized())
+                        .font(.system(size: 13.5, weight: .semibold))
+                    Text("divider_hint_subtitle".localized())
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
             }
 
+            // 迷你菜单栏顺序示意
+            HStack(spacing: 6) {
+                Text("•••")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(.secondary.opacity(0.6))
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(
+                        RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [2.5, 2]))
+                            .foregroundStyle(.secondary.opacity(0.35))
+                    )
+                Image(systemName: "arrow.left")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(.purple.opacity(0.75))
+                Image(systemName: "sidebar.left")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.purple)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(Color.purple.opacity(0.14), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                BarBayStatusGlyph(width: 19, height: 11)
+                    .foregroundStyle(Color.accentColor)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 4)
+                    .background(Color.accentColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                Spacer()
+            }
+            .padding(.horizontal, 9)
+            .padding(.vertical, 6)
+            .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+
             Text("divider_hint_body".localized())
-                .font(.system(size: 12))
+                .font(.system(size: 11.5))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -258,6 +543,6 @@ private struct DividerHintView: View {
             }
         }
         .padding(14)
-        .frame(width: 300, alignment: .leading)
+        .frame(width: 316, alignment: .leading)
     }
 }

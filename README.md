@@ -1,235 +1,98 @@
-# Mac Status Land
+<p align="center">
+  <img src="images/AppIcon.png" width="112" alt="BarBay Logo">
+</p>
+
+<h1 align="center">BarBay</h1>
 
 <p align="center">
-  <img src="images/AppIcon.png" width="100" alt="MacStatusLand Icon">
+  <strong>轻量、清透、专为刘海屏 Mac 打造的菜单栏图标收纳港湾</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Swift-5.9+-orange?logo=swift" alt="Swift">
-  <img src="https://img.shields.io/badge/macOS-13.0+-blue?logo=apple" alt="macOS">
-  <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
-  <img src="https://img.shields.io/badge/AI-Vibe%20Coding-purple" alt="AI Vibe Coding">
-</p>
-
-<p align="center">
-  <strong>一个 macOS 菜单栏应用，用于管理被刘海屏遮挡的状态栏图标</strong>
+  <a href="https://github.com/NameJaho/BarBay/releases"><img src="https://img.shields.io/badge/macOS-14.0%2B-0A84FF?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+"></a>
+  <img src="https://img.shields.io/badge/Swift-5.9%2B-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 5.9+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-34C759?style=flat-square" alt="MIT License"></a>
 </p>
 
 ---
 
-## ✨ 功能特点
+## 为什么做 BarBay？
 
-- 🔍 **自动发现** — 自动扫描第三方应用的状态栏图标
-- 🖱️ **一键触发** — 点击图标直接打开原应用界面
-- 🪄 **一键隐藏左侧图标** — 菜单栏新增「分界」图标，点击即可挤压其左侧所有图标（Ice 风）
-- 🎯 **精准识别** — 显示应用图标和名称
-- ⚙️ **丰富设置** — 开机启动、自动刷新、中英文切换
-- 🌙 **深色模式** — 完美支持 macOS 深色/浅色模式
+MacBook 刘海屏让顶部菜单栏的空间捉襟见肘：常驻应用一多，图标就会悄悄溜进刘海后面，既点不到又影响观感。
 
-## 📸 界面预览
+**BarBay** 采用原生 SwiftUI + AppKit 构建，以接近 macOS 控制中心的手感，为你提供一条随时可收可放的“状态栏港湾”：
 
-<p align="center">
-  <img src="images/PopOver.jpg" width="280" alt="PopOver 界面">
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="images/设置.png" width="300" alt="设置界面">
-</p>
+- **双视图控制台**：支持 **3 列网格磁贴（Grid Tiles）** 与 **紧凑单列（Compact List）** 一键切换，配合分类筛选胶囊和 `↑ / ↓ / ↵` 键盘导航，检索与唤起都在一瞬间完成。
+- **轻点菜单栏空白处折叠 / 展开**：无需精准瞄准小图标，点击顶部菜单栏任意空白区（自动避开应用菜单、状态图标、下拉菜单与物理刘海），即可流畅收起或恢复左侧图标。
+- **快捷常驻与隐藏闭环**：悬停卡片即可一键设为常驻（Quick Dock）；不需要展示的图标可从面板隐藏，并随时在偏好设置的「图标收纳」页恢复。
+- **原生侧边栏偏好设置**：参考 macOS 系统设置的双栏侧边栏架构，内置可交互菜单栏折叠预览、实时辅助功能权限检测、中英文即时切换。
+- **安全批量清理**：控制条内置 5 秒环形倒计时二次确认与异步进度条，后台批量退出第三方应用不卡界面。
+- **定制矢量菜单栏胶囊图标**：与 App Icon 呼应的 Retina 矢量 Template 图标，自动跟随系统深浅色与壁纸着色。
 
-## 🚀 快速开始
+---
 
-### 系统要求
+## 快速安装
 
-| 要求 | 版本 |
-|------|------|
-| macOS | 13.0 (Ventura) 或更高 |
+### 方式一：下载预编译 DMG
 
-### 安装
+1. 前往 [Releases](https://github.com/NameJaho/BarBay/releases) 下载最新版 `BarBay-v*.dmg`
+2. 打开镜像，将 `BarBay.app` 拖入「应用程序（Applications）」文件夹
+3. 首次打开后，根据面板提示在 **系统设置 → 隐私与安全性 → 辅助功能** 中授权 BarBay
 
-#### 方式一：Homebrew（推荐）
+### 方式二：从源码编译运行
+
+要求 **macOS 14.0 (Sonoma)** 及以上、Xcode / Swift 5.9+：
 
 ```bash
-brew install xiaoRui278/tap/macstatusland
-```
-
-#### 方式二：下载 DMG
-
-1. 前往 [Releases](https://github.com/xiaoRui278/mac-status-land/releases) 下载最新版本
-2. 打开 DMG，将 MacStatusLand.app 拖到 Applications
-3. 首次运行需要在 **系统设置 → 隐私与安全性 → 辅助功能** 中授权
-
-#### 方式三：从源码编译
-
-```bash
-git clone git@github.com:xiaoRui278/mac-status-land.git
-cd mac-status-land/MacStatusLand
+git clone https://github.com/NameJaho/BarBay.git
+cd BarBay
 swift run
 ```
 
-### 权限设置
+---
 
-首次运行时，应用会请求以下权限：
+## 使用指南
 
-| 权限 | 用途 | 必需 |
-|------|------|------|
-| 辅助功能 | 读取和触发状态栏图标点击 | ✅ |
+启动 BarBay 后，顶部菜单栏会出现两枚配合工作的图标：
 
-> 💡 **提示**：请在 **系统设置 → 隐私与安全性 → 辅助功能** 中授权。
+| 图标 | 名称 | 核心作用 |
+| :--- | :--- | :--- |
+| 胶囊图标 | **主控图标（BarBay）** | 左键打开 BarBay 控制台查看、搜索并唤起被遮挡的图标；右键弹出快捷菜单 |
+| 侧栏图标 | **分界锚点（Divider）** | 决定折叠分界线位置；按住 `⌘ Command` 拖动可自定义位置 |
 
-### ⚠️ 更新后需要重新授权
+> **排列建议**：请确保 **BarBay 胶囊主图标始终位于分界锚点的右侧**（可按住 `⌘ Command` 拖动调整），否则开启折叠时主控图标也会被一同收起。
 
-由于 macOS 安全机制，每次更新应用后，辅助功能权限会失效。这是 macOS 的正常行为，不是应用 Bug。
+### 高效手势与快捷键
 
-**重新授权步骤**：
-1. 打开 **系统设置 → 隐私与安全性 → 辅助功能**
-2. **删除**列表中的 MacStatusLand 条目
-3. **重新打开** MacStatusLand 应用
-4. 在弹出的权限请求中点击 **打开系统设置**
-5. **重新勾选** MacStatusLand
-
-> 💡 **为什么需要这样做？**
-> macOS 将辅助功能权限绑定到应用的代码签名。由于 MacStatusLand 是开源项目，使用临时签名（ad-hoc），每次更新后签名会变化，导致权限失效。这是 macOS 保护用户安全的机制。
-
-## 📖 使用方法
-
-启动应用后，菜单栏会出现 **两个图标**，分别承担不同职责：
-
-| 图标 | 位置 | 作用 |
-|------|------|------|
-| `☰`（list.bullet） | 主图标 | **打开 MacStatusLand 弹窗**，管理被刘海遮挡的图标 |
-| `▮`（sidebar.left） | 分界图标（在主图标左侧） | **一键隐藏 / 恢复其左侧的所有状态栏图标**，用于腾出被刘海占用的空间 |
-
-### 主图标 `☰`
-- **左键点击** — 显示弹窗，列出所有第三方应用图标；点击某个图标即触发对应应用的原状态栏动作
-- **右键点击** — 显示菜单（设置、退出）
-- 弹窗顶部右侧有一个「侧栏」快捷开关，可直接切换隐藏 / 显示左侧图标
-
-### 分界图标 `▮`（侧栏图标）
-- **左键点击** — 切换「隐藏左侧图标」状态
-  - 开启后：图标本身撑到超宽，把它左侧的所有菜单栏图标挤出屏幕（借鉴 [Ice](https://github.com/jordanbaird/Ice) 思路）
-  - 关闭后：恢复为一个正常大小的图标，被挤走的图标重新出现
-- **按住 `⌘ Command` 拖动** — 调整分界位置（系统会持久化你的位置）
-- 首次启动会在图标下方弹出一次性引导气泡，说明用途
-
-> 💡 **典型玩法**：把「分界图标」拖到你希望保留可见的最左侧图标之后，之后点一下即可把左侧不常用的图标折叠掉；再点一下恢复。
-
-### 🎯 不同类型 app 的点击行为
-
-在弹窗中点击应用图标时，MacStatusLand 会自动选择合适的方式召唤该 app：
-
-| app 类型 | 举例 | 触发方式 |
-|---------|------|---------|
-| 有可见主窗口的普通 app | 微信、iCopy | 激活进程 + 抬起所有窗口 |
-| 纯菜单栏 app（无主窗口） | 阿里云盘、TopSAP | `NSWorkspace.openApplication` 拉起主窗口 |
-| 菜单栏 popover 类 app | Docker Desktop、WPS Office Service | 触发原图标的 AXPress，弹出 app 自带 popover |
-| Helper / 登录项启动的 app | Docker（`Docker.app/Contents/MacOS/Docker Desktop.app`） | 向上查找主 `.app`，`openApplication` + reopen Apple Event |
-
-> 💡 **隐藏状态下点击 popover 类 app**：MacStatusLand 会自动"临时抬起"分界图标，让被挤出屏幕的原图标短暂恢复可见（约 1.5 秒），触发其 popover 后再恢复隐藏。所以在隐藏模式下点 Docker 也能正常弹出 popover。
-
-### ⚠️ 重要提示
-
-**请把主图标 `☰` 保持在「分界图标 ▮」的右侧。** 否则开启隐藏时，主图标也会被一起挤出屏幕，你就只能通过重启应用来恢复。
-
-同时**建议将主图标 `☰` 拖动到菜单栏最右侧**，避免应用自身被刘海遮挡。
-
-> 操作方法：按住 `⌘ Command`，拖动图标到目标位置。
-
-## ⚙️ 设置功能
-
-右键点击状态栏图标 → 设置，可以配置：
-
-| 设置项 | 说明 |
-|--------|------|
-| 开机启动 | 登录时自动启动应用 |
-| 自动刷新 | 定时刷新图标列表（15/30/60/120 秒） |
-| 显示系统应用 | 是否显示 Apple 系统应用图标 |
-| 失焦自动关闭 | 切换应用时自动关闭 Popover |
-| 全局快捷键 | 配置快捷键切换 Popover |
-| 语言 | 切换中文/英文界面 |
-
-## 🏗️ 技术架构
-
-```
-MacStatusLand/
-├── Services/
-│   ├── AccessibilityService.swift    # Accessibility API 封装
-│   ├── IconDiscoveryService.swift    # 图标发现服务
-│   ├── SettingsService.swift         # 设置服务
-│   └── StringLocalization.swift      # 本地化支持
-├── Views/
-│   ├── MenuBarPopoverView.swift      # Popover 界面
-│   └── SettingsView.swift            # 设置界面
-├── StatusBarController.swift         # 状态栏控制器
-└── MacStatusLandApp.swift            # 应用入口
-```
-
-### 技术栈
-
-| 技术 | 用途 |
-|------|------|
-| Swift / SwiftUI | 主要开发语言和 UI 框架 |
-| AppKit | macOS 原生组件 |
-| Accessibility API | 读取状态栏图标信息 |
-| AXUIElementPerformAction | 触发图标点击事件 |
-
-### 工作原理
-
-1. **发现图标** — 使用 Accessibility API 扫描 `AXExtrasMenuBar` 获取所有状态栏图标
-2. **获取信息** — 读取每个图标的 `AXTitle`、`AXDescription`、`AXIdentifier`
-3. **显示图标** — 优先使用应用图标，SF Symbol 作为备选
-4. **触发点击** — 使用 `AXUIElementPerformAction(kAXPressAction)` 直接触发原图标动作
-
-## 📝 更新日志
-
-### v2.2.1 (2026-07-31)
-- 🐛 修复"全部退出"点击后主线程黑屏：forceTerminate 改为异步 + 后台 detached 执行，主线程不再被 LaunchServices IPC 阻塞
-- 🐛 修复"全部退出"二次确认弹窗在窄 popover 中样式丑陋：改用 inline 5s 倒计时确认条 + 倒计时环，替代系统 alert
-- ✨ 全部退出期间按钮位置显示进度条（"正在退出 3/10"），用户可见进度
-- ✨ 分类 header 加 SF Symbol 图标 + 颜色 + 计数（网络/媒体/工具/系统/第三方五类）
-- ✨ 图标行按压反馈（scale 0.97 spring 动画）
-- ✨ 图标行 chevron 仅 hover 时出现，列表更安静
-- ✨ 头部加设置齿轮入口（免去右键菜单）
-- ✨ popover 加宽 300→340，app 名/分类不再截断
-- ✨ 搜索无匹配时显示专门空态（带"清空搜索"按钮）
-- ✨ 头部 logo 用 AppIcon.icns 替代 SF Symbol
-- 🧹 删 footer 重复的 refresh 按钮（header 已有）
-- 🧹 `AppIcon.icns` 复制到 `Resources/`，spm run 下 header 也能显示正确 app icon（CI release 流程源文件路径不变）
-
-### v2.2.0 (2026-07-24)
-- ✨ 新增 **分界图标 `▮`**（借鉴 [Ice](https://github.com/jordanbaird/Ice)）：点击一键隐藏 / 恢复其左侧所有菜单栏图标，兼容刘海屏
-- ✨ 分界图标可 `⌘ Command` 拖动调整分界位置；首次启动弹出引导气泡
-- ✨ 弹窗顶部新增侧栏切换按钮，快速开关隐藏
-- ✨ 设置页新增「关于菜单栏图标」区块，图文说明两枚图标职责及顺序注意事项
-- ✨ 主图标改为 `list.bullet`（列表样式），语义更贴切；弹窗标题缩为 MSL
-- 🐛 修复纯菜单栏 app（阿里云盘 / TopSAP 等）点击无反应
-- 🐛 修复 Docker Desktop / WPS Office Service 等 popover-only app 的主界面/popover 召唤逻辑（改用 `NSWorkspace.openApplication` + reopen Apple Event）
-- 🐛 隐藏状态下点击 popover 类 app 时，自动临时抬起分界让原图标就位后再触发
-
-### v2.1.0 (2026-07-17)
-- ✨ 图标右键菜单新增 **退出 / 强制退出**
-- ✨ Popover 顶部新增 **全部退出** 按钮（带二次确认）
-- 🐛 修复本地化在 `swift run` 与 `.app` 打包两种场景下的加载差异
-- 🐛 修复图标关联进程识别错误（`IconItem` 现同时记录真实 bundle ID 与 PID）
-- 🤖 引入 GitHub Actions 自动打包与发版流程
-
-### v2.0.0 (2026-06-02)
-- ✨ Liquid Glass UI 改版
-- ✨ 图标分组、置顶、隐藏、搜索
-- ✨ 全局快捷键
-- ✨ 失焦自动关闭 Popover
-- ✨ 中英文语言切换
-
-### v1.0.0 (2025-06-01)
-- ✅ 初始发布
-- ✅ 支持第三方应用图标发现和点击
-- ✅ 支持设置功能（开机启动、自动刷新、语言切换）
-- ✅ 支持 macOS 深色模式
-- ✅ 使用 Accessibility API 直接触发点击
-
-## 📄 许可证
-
-MIT License © [xiaoRui278](https://github.com/xiaoRui278)
+| 操作 | 效果 |
+| :--- | :--- |
+| 点击顶部菜单栏任意空白处 | 切换折叠 / 展开分界左侧图标 |
+| 点击分界锚点或控制台顶部磁贴 | 切换折叠 / 展开左侧图标 |
+| 面板内 `↑` / `↓` + `↵` | 键盘选择并直接触发对应应用 |
+| `⌘ R` / `⌘ ,` / `Esc` | 刷新列表 / 打开偏好设置 / 清空搜索或取消确认 |
+| 右键任意图标卡片 | 设为常驻、从面板隐藏、退出或强制退出对应应用 |
 
 ---
 
-<p align="center">
-  <sub>Made with ❤️ and AI (Vibe Coding)</sub>
-</p>
+## 权限说明
+
+BarBay 仅需要 **辅助功能（Accessibility）** 权限，用于：
+1. 读取各运行中应用在菜单栏注册的状态项（`AXExtrasMenuBar`）
+2. 在你点击收纳台中的图标时触发原图标交互或唤起主窗口
+3. 在「点击菜单栏空白处切换」时精准识别前台应用菜单项位置，避免误触
+
+> **更新后重新授权提示**：由于开源发行版使用临时代码签名（ad-hoc），每次升级安装包后 macOS 会使旧签名对应的权限失效。若发现权限已勾选但无法读取图标，请先在「辅助功能」列表中选中旧条目点击左下角 **`-`** 删除，再点击 **`+`** 重新添加 `/Applications/BarBay.app`（面板无权限页提供「在访达中定位应用」快捷按钮）。
+
+---
+
+## 技术实现
+
+- **界面层**：SwiftUI（macOS 14 `@Observable` + `LazyVGrid` / Sidebar Split-View）与 AppKit `NSPopover` / `NSStatusItem` 深度结合
+- **核心能力**：Accessibility API (`AXUIElement`) + CoreGraphics Window Server (`CGWindowListCopyWindowInfo`) + `NSEvent` 全局点击检测
+- **图标折叠原理**：通过独立分界 `NSStatusItem` 动态扩展长度实现无侵入式左侧折叠，触发被隐藏的 Popover 类应用时自动执行临时抬起再恢复
+
+---
+
+## 开源许可与致谢
+
+本项目以 [MIT License](LICENSE) 开源发布，由 [NameJaho](https://github.com/NameJaho) 在开源社区项目 [xiaoRui278/mac-status-land](https://github.com/xiaoRui278/mac-status-land) 基础上进行了全面界面重构、交互升级与品牌重塑，完整版权与许可条款请参阅 [LICENSE](LICENSE)。

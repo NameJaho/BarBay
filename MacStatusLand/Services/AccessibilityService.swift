@@ -10,47 +10,57 @@ class AccessibilityService {
     
     // MARK: - Permission Check
     
-    func checkAccessibilityPermission() -> Bool {
+    /// 静默检查是否已获得辅助功能权限（不弹系统提示框）
+    var isAccessibilityTrusted: Bool {
+        AXIsProcessTrusted()
+    }
+
+    func checkAccessibilityPermission(prompt: Bool = false) -> Bool {
+        if !prompt {
+            return AXIsProcessTrusted()
+        }
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
         return AXIsProcessTrustedWithOptions(options)
     }
     
     // MARK: - System Status Bar Access
     
-    /// 异步发现状态栏图标
-    func discoverStatusBarIcons() async -> [StatusBarIcon] {
-        await Task.detached {
-            self.getSystemStatusBarIcons()
+    /// 异步发现状态栏图标（后台线程执行，不阻塞主线程 UI）
+    func discoverStatusBarIcons(showSystemApps: Bool? = nil, promptIfNeeded: Bool = false) async -> [StatusBarIcon] {
+        let includeSystem = showSystemApps ?? SettingsService.shared.showSystemApps
+        return await Task.detached(priority: .userInitiated) {
+            self.getSystemStatusBarIcons(showSystemApps: includeSystem, promptIfNeeded: promptIfNeeded)
         }.value
     }
     
-    func getSystemStatusBarIcons() -> [StatusBarIcon] {
-        guard checkAccessibilityPermission() else {
+    func getSystemStatusBarIcons(showSystemApps: Bool? = nil, promptIfNeeded: Bool = false) -> [StatusBarIcon] {
+        guard checkAccessibilityPermission(prompt: promptIfNeeded) else {
             print("❌ Accessibility permission not granted")
             return []
         }
-        
+
+        let includeSystem = showSystemApps ?? SettingsService.shared.showSystemApps
         var allIcons: [StatusBarIcon] = []
         let apps = NSWorkspace.shared.runningApplications
+        let ownPID = ProcessInfo.processInfo.processIdentifier
         let ownBundleID = Bundle.main.bundleIdentifier
-        let ownAppName = "MacStatusLand"
+        let ownAppNames: Set<String> = ["BarBay", "MacStatusLand"]
 
         for app in apps {
             guard let appName = app.localizedName else { continue }
 
-            // 排除自己：bundleID 匹配 或者 名称匹配，都跳过
-            var isSelf = false
+            // 排除自己：PID、bundleID 或名称匹配均跳过
+            if app.processIdentifier == ownPID {
+                continue
+            }
             if let own = ownBundleID, let bundleID = app.bundleIdentifier, bundleID == own {
-                isSelf = true
+                continue
             }
-            if appName == ownAppName {
-                isSelf = true
-            }
-            if isSelf {
+            if ownAppNames.contains(appName) {
                 continue
             }
 
-            if !SettingsService.shared.showSystemApps {
+            if !includeSystem {
                 if let bundleID = app.bundleIdentifier, bundleID.hasPrefix("com.apple.") {
                     continue
                 }
@@ -87,29 +97,6 @@ class AccessibilityService {
     }
     
     // MARK: - Private Helpers
-    
-    private func getSystemUIServerPID() -> pid_t? {
-        let workspace = NSWorkspace.shared
-        let runningApps = workspace.runningApplications
-        
-        let statusBarHosts = [
-            "com.apple.systemuiserver",
-            "com.apple.controlcenter",
-            "com.apple.notificationcenterui"
-        ]
-        
-        for bundleID in statusBarHosts {
-            for app in runningApps {
-                if app.bundleIdentifier?.lowercased() == bundleID {
-                    print("  Found \(app.localizedName ?? bundleID): \(app.processIdentifier)")
-                    return app.processIdentifier
-                }
-            }
-        }
-        
-        print("  ❌ No status bar host process found")
-        return nil
-    }
     
     private func extractIcons(from menuBar: AXUIElement, appName: String = "", appIcon: NSImage? = nil, appBundleID: String? = nil, appPID: pid_t? = nil) -> [StatusBarIcon] {
         var icons: [StatusBarIcon] = []
@@ -230,7 +217,11 @@ class AccessibilityService {
 
         if let pid = icon.appPID, let app = NSRunningApplication(processIdentifier: pid) {
             // First try activate current process, raises all windows
-            openSuccess = app.activate(options: [.activateIgnoringOtherApps, .activateAllWindows])
+            if #available(macOS 14.0, *) {
+                openSuccess = app.activate(options: [.activateAllWindows])
+            } else {
+                openSuccess = app.activate(options: [.activateIgnoringOtherApps, .activateAllWindows])
+            }
             print("👉 Activated app \(icon.appName) pid=\(pid), success=\(openSuccess)")
 
             // Raise all windows via accessibility

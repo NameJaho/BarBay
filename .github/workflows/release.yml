@@ -1,4 +1,4 @@
-name: Release
+name: Release BarBay
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version (e.g. 2.1.0)'
+        description: 'Release version (e.g. 1.0.0)'
         required: true
         type: string
 
@@ -31,11 +31,10 @@ jobs:
           else
             RAW="v${{ inputs.version }}"
           fi
-          # v2.1.0 -> 2.1.0
           VERSION="${RAW#v}"
-          echo "raw=${RAW}"       >> "$GITHUB_OUTPUT"
+          echo "raw=${RAW}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "Building version=${VERSION} (tag=${RAW})"
+          echo "Building BarBay version=${VERSION} (tag=${RAW})"
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode.app
@@ -45,7 +44,7 @@ jobs:
           swift --version
           xcodebuild -version
 
-      - name: Build release binary
+      - name: Build universal release binary
         run: swift build -c release --arch arm64 --arch x86_64
 
       - name: Inject version into Info.plist
@@ -53,128 +52,75 @@ jobs:
           PLIST="MacStatusLand/Info.plist"
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${{ steps.version.outputs.version }}" "$PLIST"
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ steps.version.outputs.version }}" "$PLIST"
-          /usr/libexec/PlistBuddy -c "Print" "$PLIST" | head -30
 
-      - name: Assemble .app bundle
+      - name: Assemble BarBay.app bundle
         run: |
           set -eux
-          APP="MacStatusLand.app"
+          APP="BarBay.app"
           rm -rf "$APP"
           mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-          # Universal binary (arch specified above -> .build/apple/Products/Release)
-          if [ -f ".build/apple/Products/Release/MacStatusLand" ]; then
-            cp ".build/apple/Products/Release/MacStatusLand" "$APP/Contents/MacOS/"
+          if [ -f ".build/apple/Products/Release/BarBay" ]; then
+            cp ".build/apple/Products/Release/BarBay" "$APP/Contents/MacOS/BarBay"
           else
-            cp ".build/release/MacStatusLand" "$APP/Contents/MacOS/"
+            cp ".build/release/BarBay" "$APP/Contents/MacOS/BarBay"
           fi
 
           cp MacStatusLand/Info.plist "$APP/Contents/"
           cp AppIcon.icns "$APP/Contents/Resources/"
 
-          # Locate SPM resource bundle and copy lproj dirs flat into Resources
-          BUNDLE_DIR="$(find .build -type d -name 'MacStatusLand_MacStatusLand.bundle' | head -n1)"
-          echo "resource bundle: $BUNDLE_DIR"
-
-          # Universal build nests lproj under Contents/Resources; single-arch is flat
+          BUNDLE_DIR="$(find .build -type d -name 'BarBay_BarBay.bundle' | head -n1)"
           if [ -d "$BUNDLE_DIR/Contents/Resources/en.lproj" ]; then
             LPROJ_SRC="$BUNDLE_DIR/Contents/Resources"
           else
             LPROJ_SRC="$BUNDLE_DIR"
           fi
-          echo "lproj source: $LPROJ_SRC"
 
           cp -R "$LPROJ_SRC/en.lproj" "$APP/Contents/Resources/"
           cp -R "$LPROJ_SRC/zh.lproj" "$APP/Contents/Resources/"
 
       - name: Codesign (ad-hoc)
-        run: codesign --force --deep --sign - MacStatusLand.app
+        run: codesign --force --deep --sign - BarBay.app
 
       - name: Build DMG
+        id: dmg
         run: |
           set -eux
-          STAGE="/tmp/dmg-stage"
+          STAGE="/tmp/barbay-dmg-stage"
           rm -rf "$STAGE"
           mkdir -p "$STAGE"
-          cp -R MacStatusLand.app "$STAGE/"
+          cp -R BarBay.app "$STAGE/"
           ln -s /Applications "$STAGE/Applications"
 
-          DMG_NAME="MacStatusLand-v${{ steps.version.outputs.version }}.dmg"
+          DMG_NAME="BarBay-v${{ steps.version.outputs.version }}.dmg"
           hdiutil create \
-            -volname "MacStatusLand" \
+            -volname "BarBay" \
             -srcfolder "$STAGE" \
             -ov -format UDZO \
             "$DMG_NAME"
 
           shasum -a 256 "$DMG_NAME" | tee dmg.sha256
           SHA="$(awk '{print $1}' dmg.sha256)"
-          echo "sha256=${SHA}"   >> "$GITHUB_OUTPUT"
+          echo "sha256=${SHA}" >> "$GITHUB_OUTPUT"
           echo "dmg_name=${DMG_NAME}" >> "$GITHUB_OUTPUT"
-        id: dmg
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.raw }}
-          name: MacStatusLand ${{ steps.version.outputs.raw }}
+          name: BarBay ${{ steps.version.outputs.raw }}
           draft: false
           prerelease: false
           generate_release_notes: true
           body: |
-            ## What's new / 更新内容
+            ## BarBay ${{ steps.version.outputs.raw }}
 
-            **v2.1.1**
-            - Fix clicking nested status bar icons not working (e.g. Aliyun Drive)
-            - Fix popover flashing issue
-            - Always open main app window after clicking icon
-            - Auto detect login-item helper processes (e.g. LemonMonitor) and open main app
-            - 修复嵌套状态栏图标点击无效问题（如阿里云盘）
-            - 修复 popover 闪动问题
-            - 点击图标后总是打开主应用窗口，满足用户预期
-            - 自动识别登录项助手进程，找到并打开主应用（如 Lemon 清理）
+            Download `${{ steps.dmg.outputs.dmg_name }}` below and drag `BarBay.app` into `Applications`.
+            下载下方 DMG 文件，将 `BarBay.app` 拖入「应用程序」文件夹即可使用。
 
-            ## Install / 安装
-
-            **Homebrew**
-            ```bash
-            brew install xiaoRui278/tap/macstatusland
-            ```
-
-            **DMG**
-            Download `${{ steps.dmg.outputs.dmg_name }}` below and drag `MacStatusLand.app` into `Applications`.
-            下载下方 DMG 文件，将 `MacStatusLand.app` 拖入 `应用程序` 文件夹即可。
-
-            **SHA256**
+            ### SHA256
             ```
             ${{ steps.dmg.outputs.sha256 }}
             ```
           files: |
             ${{ steps.dmg.outputs.dmg_name }}
-
-      - name: Update Homebrew tap
-        env:
-          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-          VERSION: ${{ steps.version.outputs.version }}
-          SHA256: ${{ steps.dmg.outputs.sha256 }}
-        run: |
-          set -eux
-          git clone "https://x-access-token:${TAP_TOKEN}@github.com/xiaoRui278/homebrew-tap.git" tap
-          cd tap
-
-          CASK="Casks/macstatusland.rb"
-          # macOS sed inline edit
-          sed -i '' -E "s/^([[:space:]]*version[[:space:]]+)\".*\"/\1\"${VERSION}\"/" "$CASK"
-          sed -i '' -E "s/^([[:space:]]*sha256[[:space:]]+)\".*\"/\1\"${SHA256}\"/" "$CASK"
-
-          echo "--- diff ---"
-          git diff "$CASK" || true
-
-          git config user.name  "xiaoRui278"
-          git config user.email "742397974@qq.com"
-          git add "$CASK"
-          if git diff --cached --quiet; then
-            echo "no changes to commit"
-          else
-            git commit -m "macstatusland ${VERSION}"
-            git push origin HEAD
-          fi

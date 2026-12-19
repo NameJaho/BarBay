@@ -1,84 +1,143 @@
-/* Menu Bar */
-"status_bar_icon" = "Status Bar Icons";
+/* BarBay Core */
+"status_bar_icon" = "BarBay Tray";
 "icons_count" = "%lld icons";
-
-/* Settings */
-"settings" = "Settings";
-"settings_description" = "MacStatusLand Preferences";
-"launch_at_login" = "Launch at Login";
-"auto_refresh" = "Auto Refresh";
-"show_system_apps" = "Show System Apps";
-"language" = "Language";
-"off" = "Off";
-"seconds" = "%lld seconds";
-"section_display" = "Display";
-"section_general" = "General";
-
-/* States */
-"no_icons" = "No Icons";
-"refresh_hint" = "Click refresh to get status bar icons";
-"click_hint" = "Click icon to trigger action";
-"error_title" = "Cannot Get Icons";
-"open_settings" = "Open System Settings";
-
-/* Context Menu */
-"settings_menu" = "Settings";
-"quit_menu" = "Quit";
-
-/* V2.0.0 */
-"search_placeholder" = "Search icons...";
-"launch_at_login" = "Launch at Login";
-"auto_close_focus_loss" = "Auto-close on Focus Loss";
-"show_system_apps" = "Show System Icons";
-"general_section" = "General Settings";
-"language_section" = "Language Settings";
-"app_language" = "App Language";
-"pinned_label" = "Pinned";
-"no_permission" = "No Accessibility Permission";
-"no_icons_found" = "No Status Bar Icons Found";
-"open_settings" = "Open System Settings";
+"settings_window_title" = "BarBay Preferences";
+"settings_menu" = "Preferences...";
+"quit_menu" = "Quit BarBay";
 "refresh" = "Refresh";
-"settings" = "Settings";
-"quit" = "Quit";
-
-/* V2.1.0 - Quit Actions */
-"context_pin" = "Pin";
-"context_unpin" = "Unpin";
-"context_hide" = "Hide";
-"context_quit_app" = "Quit";
-"context_force_quit_app" = "Force Quit";
-"quit_all_button" = "Quit All";
-"quit_all_alert_title" = "Force quit all apps?";
-"quit_all_alert_message" = "Force quit %lld apps: %@. Unsaved data may be lost.";
-"quit_all_alert_message_more" = "Force quit %lld apps: %@ and more. Unsaved data may be lost.";
-"quit_all_confirm" = "Force Quit";
 "cancel" = "Cancel";
+
+/* Popover Control Deck */
+"deck_subtitle_active" = "%lld active apps";
+"deck_subtitle_scanning" = "Scanning menu bar...";
+"deck_view_grid" = "Grid Tiles";
+"deck_view_list" = "Compact List";
+"deck_collapse_title_hidden" = "Left Icons Collapsed";
+"deck_collapse_title_visible" = "Collapse Left Icons";
+"deck_collapse_subtitle_hidden" = "Click here or empty menu bar space to reveal";
+"deck_collapse_subtitle_visible" = "Tuck icons left of the divider out of sight";
+"deck_filter_all" = "All";
+"deck_filter_pinned" = "Pinned";
+
+/* Popover Search & Sections */
+"search_placeholder" = "Quick filter apps or icons...";
+"clear_search" = "Clear Search";
+"pinned_section_title" = "Quick Dock";
+"pinned_label" = "Pinned";
 
 /* Categories */
 "category_system" = "System";
-"category_third_party" = "Third Party";
+"category_third_party" = "Apps";
 "category_network" = "Network";
 "category_media" = "Media";
-"category_utility" = "Utilities";
+"category_utility" = "Tools";
 
-/* Settings - Auto hide left icons */
-"settings.auto_hide_left_icons" = "Auto-hide left icons";
-"settings.auto_hide_left_icons.hint" = "Tip: A sidebar icon appears in the menu bar. Click to hide all icons to its left. Hold ⌘ Command and drag it to adjust the boundary.";
-"toggle_hide_left" = "Hide Left";
-"toggle_show_left" = "Show Left";
+/* Popover States & Feedback */
+"discovering_icons" = "Reading menu bar icons...";
+"no_permission" = "Accessibility Access Needed";
+"no_permission_hint" = "Enable BarBay in System Settings → Privacy & Security → Accessibility. After reinstalling or updating, remove the stale entry with '-' and add BarBay again.";
+"open_settings" = "Open System Settings";
+"recheck_permission" = "Recheck";
+"reveal_app_in_finder" = "Reveal App in Finder";
+"no_icons_found" = "No Icons Detected";
+"no_icons_found_hint" = "Running apps with menu bar status items will show up here automatically";
+"search_empty_title" = "No Matching Icons";
+"search_empty_hint" = "Try a different keyword or switch back to All";
+"click_icon_not_found" = "Icon is no longer in the menu bar";
+"click_failed" = "Could not trigger icon";
 
-/* Settings - About icons */
-"about_icons_section" = "About Menu Bar Icons";
-"about_main_icon_title" = "Main Icon (list)";
-"about_main_icon_desc" = "Click to open the MacStatusLand popover and view third-party icons hidden behind the notch. Right-click for Settings / Quit menu.";
-"about_divider_icon_title" = "Divider Icon (sidebar)";
-"about_divider_icon_desc" = "Click to hide / restore all menu-bar icons on its left. Hold ⌘ Command and drag to adjust the boundary.";
-"about_order_warning" = "Keep the main icon on the RIGHT side of the divider icon, otherwise the main icon will also be pushed off-screen when hiding is enabled. Hold ⌘ Command and drag to reorder.";
+/* Popover Footer */
+"footer_tip_empty_click" = "Click empty menu bar space to toggle";
+"footer_left_hidden" = "Left collapsed";
+"footer_left_visible" = "Left visible";
+"footer_hidden_count" = "%lld hidden";
 
-/* Divider hint & tooltip */
-"divider_hint_title" = "Hide Left Icons";
-"divider_hint_body" = "Click this icon: hide all menu-bar icons to its left.\nHold ⌘ Command and drag: adjust the boundary.\nTo restore: toggle the switch at the top of the popover, or click this icon again.\n\n⚠️ Keep the MSL main icon (≡) on the RIGHT side of this icon, otherwise the main icon will also be pushed off-screen when hiding is enabled.";
-"divider_hint_dismiss" = "Got it";
-"main_icon_tooltip" = "MacStatusLand — click to view hidden icons";
-"divider_icon_tooltip" = "Click to hide left icons · Hold ⌘ and drag to adjust";
-"divider_icon_tooltip_active" = "Left icons hidden · toggle from popover header";
+/* Context Menu & Batch Quit */
+"context_pin" = "Pin to Quick Dock";
+"context_unpin" = "Unpin";
+"context_hide" = "Hide from Deck";
+"context_quit_app" = "Quit App";
+"context_force_quit_app" = "Force Quit";
+"quit_all_button" = "Batch Quit Background Apps";
+"quit_all_inline_prompt" = "Force quit %lld third-party apps?";
+"quit_all_confirm_short" = "Quit All";
+"quitting_progress_help" = "Quitting %lld/%lld";
+
+/* Settings Sidebar */
+"settings_nav_general" = "General";
+"settings_nav_divider" = "Divider";
+"settings_nav_bay" = "Icon Bay";
+"settings_nav_about" = "About";
+
+/* Settings - General */
+"settings_general_header" = "General & Behavior";
+"settings_general_subheader" = "Manage permissions, default layout, and startup preferences";
+"permission_granted_title" = "Accessibility Access Active";
+"permission_granted_desc" = "BarBay is authorized to inspect and trigger menu bar icons.";
+"general_section" = "Startup & Window";
+"launch_at_login" = "Launch at Login";
+"launch_at_login_desc" = "Automatically start BarBay in the menu bar when signing in";
+"auto_close_focus_loss" = "Auto-hide Deck on Focus Loss";
+"auto_close_focus_loss_desc" = "Dismiss the popover automatically when switching apps";
+"show_system_apps" = "Include Apple System Items";
+"show_system_apps_desc" = "Show built-in macOS menu extras alongside third-party apps";
+"appearance_section" = "View & Language";
+"default_layout_mode" = "Default Deck Layout";
+"default_layout_mode_desc" = "Switch between visual grid tiles and a compact list";
+"app_language" = "Interface Language";
+"app_language_desc" = "Switches instantly without restarting";
+
+/* Settings - Divider & Collapse */
+"settings_divider_header" = "Divider & Collapse";
+"settings_divider_subheader" = "Configure notch-safe collapsing and empty menu bar clicks";
+"settings_divider_controls" = "Collapse Controls";
+"settings.auto_hide_left_icons" = "Collapse Icons Left of Divider";
+"settings.auto_hide_left_icons.hint" = "Automatically tucks away all menu bar icons to the left of the divider";
+"settings.click_empty_menubar_toggle" = "Click Empty Menu Bar to Toggle";
+"settings.click_empty_menubar_toggle.hint" = "Click any blank space in the top menu bar to collapse or reveal icons";
+"toggle_hide_left" = "Collapse Left Icons";
+"toggle_show_left" = "Reveal Left Icons";
+"settings_divider_preview" = "Interactive Menu Bar Preview";
+"settings_divider_preview_hint" = "Click the blank area below to preview collapsing";
+"about_icons_section" = "How the Two Icons Work";
+"about_main_icon_title" = "Main Icon (BarBay Capsule)";
+"about_main_icon_desc" = "Left-click to open the BarBay control deck; right-click for quick actions.";
+"about_divider_icon_title" = "Divider Anchor (Sidebar)";
+"about_divider_icon_desc" = "Marks the collapse boundary. Hold ⌘ Command and drag to reposition.";
+"about_order_warning" = "Always keep the BarBay capsule icon to the RIGHT of the divider anchor, otherwise collapsing will tuck the main icon away too.";
+"diagram_hidden_zone" = "← Collapsed bay area";
+"diagram_divider_left_of_main" = "Keep divider left of main icon";
+
+/* Settings - Bay Management */
+"settings_bay_header" = "Icon Bay";
+"settings_bay_subheader" = "Manage pinned Quick Dock items and hidden menu bar icons";
+"pinned_manage_section" = "Quick Dock (Pinned)";
+"pinned_manage_empty" = "No pinned icons yet. Hover any tile in the deck and click the pin badge.";
+"hidden_manage_section" = "Hidden Icons";
+"hidden_manage_empty" = "No hidden icons. Items hidden from the context menu can be restored here.";
+"restore_icon" = "Restore";
+"restore_all_hidden" = "Restore All";
+
+/* Settings - About */
+"settings_about_header" = "About BarBay";
+"about_tagline" = "A sleek menu bar harbor built for notched Mac displays";
+"about_links_section" = "Repository & Support";
+"about_repo_subtitle" = "github.com/NameJaho/BarBay";
+"about_feedback" = "Issues & Suggestions";
+"about_feedback_desc" = "Report bugs or propose ideas on GitHub Issues";
+"about_license_title" = "MIT Open Source License";
+"about_license_desc" = "Redesigned and maintained by NameJaho under the MIT License (see LICENSE in repository).";
+"about_maintenance_section" = "Maintenance";
+"reset_settings_title" = "Reset All Preferences";
+"reset_settings_desc" = "Clear pinned and hidden lists and restore default settings";
+"reset_settings_button" = "Reset";
+"reset_settings_confirm" = "Confirm Reset";
+
+/* Onboarding Hint & Tooltips */
+"divider_hint_title" = "BarBay Divider Ready";
+"divider_hint_subtitle" = "Click empty menu bar space to collapse or reveal";
+"divider_hint_body" = "• Click this anchor or empty menu bar space to toggle\n• Hold ⌘ and drag to set the collapse boundary\n• Keep the BarBay capsule icon to the right of this anchor";
+"divider_hint_dismiss" = "Get Started";
+"main_icon_tooltip" = "BarBay — Open status bar deck";
+"divider_icon_tooltip" = "Click to collapse left icons · Hold ⌘ and drag to adjust";
+"divider_icon_tooltip_active" = "Left icons collapsed · Click empty menu bar space to reveal";

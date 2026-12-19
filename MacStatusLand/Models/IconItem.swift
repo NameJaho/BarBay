@@ -11,10 +11,13 @@ struct IconItem: Identifiable, Codable, Equatable {
     
     /// 应用名称
     let appName: String
-    
-    /// Bundle Identifier
+
+    /// Bundle Identifier / AXIdentifier 片段
     let bundleIdentifier: String
-    
+
+    /// 可选副标题（当同一应用存在多个状态栏图标时用于区分）
+    var subtitle: String?
+
     /// 是否置顶
     var isPinned: Bool = false
     
@@ -44,7 +47,7 @@ struct IconItem: Identifiable, Codable, Equatable {
     // MARK: - Codable
     
     enum CodingKeys: String, CodingKey {
-        case id, appName, bundleIdentifier, isPinned, isHidden, lastUsed, category
+        case id, appName, bundleIdentifier, subtitle, isPinned, isHidden, lastUsed, category
     }
     
     // MARK: - Equatable
@@ -53,6 +56,7 @@ struct IconItem: Identifiable, Codable, Equatable {
         lhs.id == rhs.id &&
         lhs.appName == rhs.appName &&
         lhs.bundleIdentifier == rhs.bundleIdentifier &&
+        lhs.subtitle == rhs.subtitle &&
         lhs.isPinned == rhs.isPinned &&
         lhs.isHidden == rhs.isHidden
     }
@@ -60,11 +64,11 @@ struct IconItem: Identifiable, Codable, Equatable {
 
 /// 图标分类
 enum IconCategory: String, Codable, CaseIterable {
-    case system
     case network
-    case media
     case utility
+    case media
     case thirdParty
+    case system
 
     var displayName: String {
         switch self {
@@ -79,11 +83,11 @@ enum IconCategory: String, Codable, CaseIterable {
     /// 分组头左侧图标
     var sfSymbol: String {
         switch self {
-        case .system: return "gearshape.2"
-        case .network: return "wifi"
+        case .system: return "apple.logo"
+        case .network: return "network"
         case .media: return "music.note"
         case .utility: return "wrench.and.screwdriver"
-        case .thirdParty: return "app.badge"
+        case .thirdParty: return "square.grid.2x2"
         }
     }
 
@@ -94,59 +98,57 @@ enum IconCategory: String, Codable, CaseIterable {
         case .network: return .blue
         case .media: return .pink
         case .utility: return .orange
-        case .thirdParty: return .accentColor
+        case .thirdParty: return .indigo
         }
     }
 
-    /// 根据 bundleIdentifier 自动分类
-    static func classify(bundleIdentifier: String) -> IconCategory {
+    /// 根据 bundleIdentifier 与 appName 自动分类
+    static func classify(bundleIdentifier: String, appName: String = "") -> IconCategory {
         let id = bundleIdentifier.lowercased()
+        let name = appName.lowercased()
+        let combined = "\(id) \(name)"
 
-        // 网络类
-        if id.contains("wifi") ||
-           id.contains("bluetooth") ||
-           id.contains("vpn") ||
-           id.contains("net") ||
-           id.contains("network") ||
-           id.contains("proxy") ||
-           id.contains("cloud") {
+        // 系统类优先：避免 com.apple.* 被关键词误归类
+        if id.hasPrefix("com.apple.") {
+            return .system
+        }
+
+        // 网络 / 代理 / VPN
+        let networkKeywords = [
+            "wifi", "bluetooth", "vpn", "proxy", "clash", "surge", "shadow",
+            "v2ray", "tailscale", "wireguard", "warp", "sing-box", "singbox",
+            "mihomo", "stash", "loon", "quantumult", "nekoray", "flclash",
+            "cloudflare", "zerotier", "network", "charles", "proxyman"
+        ]
+        if networkKeywords.contains(where: { combined.contains($0) }) {
             return .network
         }
 
         // 媒体类
-        if id.contains("music") ||
-           id.contains("spotify") ||
-           id.contains("podcast") ||
-           id.contains("tv") ||
-           id.contains("video") ||
-           id.contains("audio") ||
-           id.contains("player") ||
-           id.contains("radio") {
+        let mediaKeywords = [
+            "music", "spotify", "podcast", "video", "audio", "player", "radio",
+            "netease", "qqmusic", "iina", "vlc", "sound", "volume", "eqmac",
+            "boom", "airplay", "obs", "screenstudio"
+        ]
+        if mediaKeywords.contains(where: { combined.contains($0) }) {
             return .media
         }
 
-        // 工具类
-        if id.contains("calendar") ||
-           id.contains("clock") ||
-           id.contains("calculator") ||
-           id.contains("notes") ||
-           id.contains("reminder") ||
-           id.contains("todo") ||
-           id.contains("weather") ||
-           id.contains("utils") ||
-           id.contains("utility") ||
-           id.contains("monitor") ||
-           id.contains("stats") ||
-           id.contains("bat") ||
-           id.contains("cpu") ||
-           id.contains("gpu") ||
-           id.contains("memory") {
+        // 工具 / 效率 / 监控 / 开发类
+        let utilityKeywords = [
+            "calendar", "clock", "calculator", "notes", "reminder", "todo",
+            "weather", "utils", "utility", "monitor", "stats", "istat",
+            "battery", "cpu", "gpu", "memory", "lemon", "clean", "clip",
+            "copy", "paste", "shot", "snip", "pixpin", "cleanshot", "raycast",
+            "alfred", "docker", "orbstack", "bob", "easydict", "translate",
+            "input", "rime", "sogou", "squirrel", "karabiner", "hammerspoon",
+            "rectangle", "magnet", "betterdisplay", "aldente", "macs fan",
+            "coconut", "bartender", "jordanbaird", "1password", "bitwarden",
+            "keepass", "drive", "alidrive", "alicloud", "baidunetdisk", "dropbox",
+            "onedrive", "syncthing", "wps", "office"
+        ]
+        if utilityKeywords.contains(where: { combined.contains($0) }) {
             return .utility
-        }
-
-        // 系统类
-        if id.hasPrefix("com.apple") {
-            return .system
         }
 
         return .thirdParty

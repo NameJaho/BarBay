@@ -2,14 +2,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "MacStatusLand",
+    name: "BarBay",
     defaultLocalization: "zh",
     platforms: [
-        .macOS(.v13)
+        .macOS(.v14)
     ],
     targets: [
         .executableTarget(
-            name: "MacStatusLand",
+            name: "BarBay",
             path: "MacStatusLand",
             exclude: ["Info.plist", "Entitlements.entitlements"],
             resources: [
