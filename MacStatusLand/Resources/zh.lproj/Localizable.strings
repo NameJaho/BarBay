@@ -26,7 +26,6 @@
 "pinned_label" = "常驻";
 
 /* Categories */
-"category_system" = "系统";
 "category_third_party" = "应用";
 "category_network" = "网络";
 "category_media" = "影音";
@@ -79,8 +78,6 @@
 "launch_at_login_desc" = "开机进入桌面后自动常驻顶部菜单栏";
 "auto_close_focus_loss" = "切出时自动收起面板";
 "auto_close_focus_loss_desc" = "焦点切换到其他应用时自动隐藏 BarBay 面板";
-"show_system_apps" = "纳管 Apple 系统图标";
-"show_system_apps_desc" = "在面板中一并显示系统自带的状态栏项目";
 "appearance_section" = "视图与语言";
 "default_layout_mode" = "默认面板布局";
 "default_layout_mode_desc" = "自由选择直观网格卡片或紧凑单列视图";

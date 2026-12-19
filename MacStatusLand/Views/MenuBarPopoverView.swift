@@ -48,9 +48,6 @@ struct MenuBarPopoverView: View {
         .onReceive(NotificationCenter.default.publisher(for: .popoverDidOpen)) { _ in
             Task { await viewModel.refresh() }
         }
-        .onChange(of: settings.showSystemApps) { _, _ in
-            Task { await viewModel.refresh() }
-        }
         .onChange(of: settings.hiddenIcons) { _, _ in
             viewModel.syncStateWithSettings()
         }

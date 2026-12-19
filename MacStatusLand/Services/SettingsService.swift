@@ -26,14 +26,6 @@ class SettingsService: ObservableObject {
         }
     }
 
-    var showSystemApps: Bool {
-        get { settings.showSystemApps }
-        set {
-            settings.showSystemApps = newValue
-            save()
-        }
-    }
-
     var appLanguage: String {
         get { settings.appLanguage }
         set {

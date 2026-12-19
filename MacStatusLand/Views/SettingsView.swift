@@ -228,16 +228,6 @@ struct SettingsView: View {
                     subtitle: "auto_close_focus_loss_desc".localized(),
                     isOn: $settings.autoCloseOnFocusLoss
                 )
-
-                cardDivider
-
-                SettingsToggleRow(
-                    icon: "apple.logo",
-                    iconColor: .indigo,
-                    title: "show_system_apps".localized(),
-                    subtitle: "show_system_apps_desc".localized(),
-                    isOn: $settings.showSystemApps
-                )
             }
 
             SettingsGroupCard(title: "appearance_section".localized()) {

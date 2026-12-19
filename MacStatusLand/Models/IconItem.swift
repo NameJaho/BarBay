@@ -68,11 +68,9 @@ enum IconCategory: String, Codable, CaseIterable {
     case utility
     case media
     case thirdParty
-    case system
 
     var displayName: String {
         switch self {
-        case .system: return "category_system".localized()
         case .network: return "category_network".localized()
         case .media: return "category_media".localized()
         case .utility: return "category_utility".localized()
@@ -83,7 +81,6 @@ enum IconCategory: String, Codable, CaseIterable {
     /// 分组头左侧图标
     var sfSymbol: String {
         switch self {
-        case .system: return "apple.logo"
         case .network: return "network"
         case .media: return "music.note"
         case .utility: return "wrench.and.screwdriver"
@@ -94,7 +91,6 @@ enum IconCategory: String, Codable, CaseIterable {
     /// 分组头 tint
     var tint: Color {
         switch self {
-        case .system: return .secondary
         case .network: return .blue
         case .media: return .pink
         case .utility: return .orange
@@ -107,11 +103,6 @@ enum IconCategory: String, Codable, CaseIterable {
         let id = bundleIdentifier.lowercased()
         let name = appName.lowercased()
         let combined = "\(id) \(name)"
-
-        // 系统类优先：避免 com.apple.* 被关键词误归类
-        if id.hasPrefix("com.apple.") {
-            return .system
-        }
 
         // 网络 / 代理 / VPN
         let networkKeywords = [

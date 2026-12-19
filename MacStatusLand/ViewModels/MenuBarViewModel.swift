@@ -49,15 +49,10 @@ class MenuBarViewModel {
         settingsService.hiddenIcons.count
     }
 
-    /// 所有未被隐藏的图标（实时同步 settingsService，设置页开关/恢复后立即生效）
+    /// 所有未被隐藏的图标（实时同步 settingsService，设置页恢复后立即生效）
     var visibleIcons: [IconItem] {
         let hidden = settingsService.hiddenIcons
-        let includeSystem = settingsService.showSystemApps
-        return icons.filter { icon in
-            if hidden.contains(icon.id) { return false }
-            if !includeSystem && icon.category == .system { return false }
-            return true
-        }
+        return icons.filter { !hidden.contains($0.id) }
     }
 
     var filteredIcons: [IconItem] {
@@ -118,9 +113,7 @@ class MenuBarViewModel {
         }
 
         hasPermission = true
-        let showSystem = settingsService.showSystemApps
         let rawIcons = await accessibilityService.discoverStatusBarIcons(
-            showSystemApps: showSystem,
             promptIfNeeded: false
         )
 
@@ -203,14 +196,12 @@ class MenuBarViewModel {
     // MARK: - 图标操作
 
     func clickIcon(_ icon: IconItem, completion: @escaping (Bool) -> Void) {
-        let showSystem = settingsService.showSystemApps
         let targetID = icon.id
 
         // 优先在后台做一次新鲜查找，防止 AXUIElement 过期，同时不卡顿主线程 UI
         Task.detached(priority: .userInitiated) { [weak self] in
             guard let self else { return }
             let rawIcons = self.accessibilityService.getSystemStatusBarIcons(
-                showSystemApps: showSystem,
                 promptIfNeeded: false
             )
 
@@ -255,44 +246,17 @@ class MenuBarViewModel {
             }
 
             await MainActor.run {
-                let isAppleSystem = (rawToTrigger.appBundleIdentifier?.hasPrefix("com.apple.") ?? false)
-                if isAppleSystem {
-                    // Apple 系统图标（控制中心/Wi-Fi/时钟/输入法等）：
-                    // 先关闭 BarBay 弹窗避免焦点冲突，再触发系统菜单（若图标已被分界挤出屏幕则先临时抬起）
-                    NotificationCenter.default.post(name: .popoverShouldClose, object: nil)
-                    let isPushedOffScreen = self.accessibilityService.isElementPushedOffScreen(rawToTrigger.element)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
-                        guard let self else { return }
-                        let execute = {
-                            let success = self.accessibilityService.performAction(rawToTrigger)
-                            if success {
-                                if let index = self.icons.firstIndex(where: { $0.id == targetID }) {
-                                    self.icons[index].lastUsed = Date()
-                                }
-                            } else {
-                                self.errorMessage = "click_failed".localized()
-                            }
-                            completion(success)
+                PlaceholderService.shared.performTemporaryReveal { [weak self] in
+                    guard let self else { return }
+                    let success = self.accessibilityService.performAction(rawToTrigger)
+                    if success {
+                        if let index = self.icons.firstIndex(where: { $0.id == targetID }) {
+                            self.icons[index].lastUsed = Date()
                         }
-                        if isPushedOffScreen {
-                            PlaceholderService.shared.performTemporaryReveal(action: execute)
-                        } else {
-                            execute()
-                        }
+                    } else {
+                        self.errorMessage = "click_failed".localized()
                     }
-                } else {
-                    PlaceholderService.shared.performTemporaryReveal { [weak self] in
-                        guard let self else { return }
-                        let success = self.accessibilityService.performAction(rawToTrigger)
-                        if success {
-                            if let index = self.icons.firstIndex(where: { $0.id == targetID }) {
-                                self.icons[index].lastUsed = Date()
-                            }
-                        } else {
-                            self.errorMessage = "click_failed".localized()
-                        }
-                        completion(success)
-                    }
+                    completion(success)
                 }
             }
         }

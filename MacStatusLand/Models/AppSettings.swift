@@ -7,9 +7,6 @@ struct AppSettings: Codable {
     /// 启动时登录
     var launchAtLogin: Bool = false
 
-    /// 显示系统图标
-    var showSystemApps: Bool = false
-
     /// 应用语言
     var appLanguage: String = "zh"
 
@@ -45,7 +42,6 @@ struct AppSettings: Codable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         launchAtLogin = try container.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? false
-        showSystemApps = try container.decodeIfPresent(Bool.self, forKey: .showSystemApps) ?? false
         appLanguage = try container.decodeIfPresent(String.self, forKey: .appLanguage) ?? "zh"
         hiddenIcons = try container.decodeIfPresent(Set<String>.self, forKey: .hiddenIcons) ?? []
         pinnedIcons = try container.decodeIfPresent([String].self, forKey: .pinnedIcons) ?? []

@@ -26,7 +26,6 @@
 "pinned_label" = "Pinned";
 
 /* Categories */
-"category_system" = "System";
 "category_third_party" = "Apps";
 "category_network" = "Network";
 "category_media" = "Media";
@@ -79,8 +78,6 @@
 "launch_at_login_desc" = "Automatically start BarBay in the menu bar when signing in";
 "auto_close_focus_loss" = "Auto-hide Deck on Focus Loss";
 "auto_close_focus_loss_desc" = "Dismiss the popover automatically when switching apps";
-"show_system_apps" = "Include Apple System Items";
-"show_system_apps_desc" = "Show built-in macOS menu extras alongside third-party apps";
 "appearance_section" = "View & Language";
 "default_layout_mode" = "Default Deck Layout";
 "default_layout_mode_desc" = "Switch between visual grid tiles and a compact list";

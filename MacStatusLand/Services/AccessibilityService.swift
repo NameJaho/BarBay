@@ -25,21 +25,19 @@ class AccessibilityService {
     
     // MARK: - System Status Bar Access
     
-    /// 异步发现状态栏图标（后台线程执行，不阻塞主线程 UI）
-    func discoverStatusBarIcons(showSystemApps: Bool? = nil, promptIfNeeded: Bool = false) async -> [StatusBarIcon] {
-        let includeSystem = showSystemApps ?? SettingsService.shared.showSystemApps
+    /// 异步发现第三方应用状态栏图标（后台线程执行，不阻塞主线程 UI）
+    func discoverStatusBarIcons(promptIfNeeded: Bool = false) async -> [StatusBarIcon] {
         return await Task.detached(priority: .userInitiated) {
-            self.getSystemStatusBarIcons(showSystemApps: includeSystem, promptIfNeeded: promptIfNeeded)
+            self.getSystemStatusBarIcons(promptIfNeeded: promptIfNeeded)
         }.value
     }
     
-    func getSystemStatusBarIcons(showSystemApps: Bool? = nil, promptIfNeeded: Bool = false) -> [StatusBarIcon] {
+    func getSystemStatusBarIcons(promptIfNeeded: Bool = false) -> [StatusBarIcon] {
         guard checkAccessibilityPermission(prompt: promptIfNeeded) else {
             print("❌ Accessibility permission not granted")
             return []
         }
 
-        let includeSystem = showSystemApps ?? SettingsService.shared.showSystemApps
         var allIcons: [StatusBarIcon] = []
         let apps = NSWorkspace.shared.runningApplications
         let ownPID = ProcessInfo.processInfo.processIdentifier
@@ -60,9 +58,10 @@ class AccessibilityService {
                 continue
             }
 
+            // 仅管理第三方应用，跳过 Apple 系统进程
             let isAppleSystemApp = (app.bundleIdentifier?.hasPrefix("com.apple.") ?? false)
                 || (app.bundleURL?.path.hasPrefix("/System/") ?? false)
-            if !includeSystem && isAppleSystemApp {
+            if isAppleSystemApp {
                 continue
             }
 
@@ -85,13 +84,7 @@ class AccessibilityService {
                 continue
             }
             let menuBar = unsafeBitCast(extrasElement, to: AXUIElement.self)
-            var icons = extractIcons(from: menuBar, appName: appName, appIcon: appIcon, appBundleID: appBundleID, appPID: pid)
-
-            // Apple 系统进程（如控制中心、输入法）在多显示器下会为每个屏幕镜像一份状态栏项，
-            // 按逻辑功能去重并优先保留主屏幕（x >= 0）上的元素，同时赋予精确名称与图标。
-            if isAppleSystemApp {
-                icons = deduplicateAndEnrichAppleIcons(icons)
-            }
+            let icons = extractIcons(from: menuBar, appName: appName, appIcon: appIcon, appBundleID: appBundleID, appPID: pid)
 
             if !icons.isEmpty {
                 print("  \(appName): \(icons.count) icons")
@@ -204,203 +197,10 @@ class AccessibilityService {
         )
     }
     
-    // MARK: - Apple 系统状态栏图标去重与名称/图标识别
-
-    private func deduplicateAndEnrichAppleIcons(_ rawIcons: [StatusBarIcon]) -> [StatusBarIcon] {
-        var bestByKey: [String: (icon: StatusBarIcon, isOnPrimary: Bool)] = [:]
-        var orderedKeys: [String] = []
-
-        for raw in rawIcons {
-            // 过滤 0 宽/不可见的系统占位元素
-            if let size = axElementSize(raw.element), (size.width <= 1 || size.height <= 1) {
-                continue
-            }
-
-            let resolved = resolveAppleSystemMetadata(for: raw)
-            let dedupKey = "\(raw.appBundleIdentifier ?? "apple")::\(resolved.key)"
-            let pos = axElementOrigin(raw.element)
-            let primaryBounds = NSScreen.screens.first?.frame ?? .zero
-            let isOnPrimary: Bool = {
-                guard let pos else { return false }
-                return pos.x >= 0 && pos.x <= primaryBounds.width
-            }()
-
-            let enriched = StatusBarIcon(
-                index: raw.index,
-                title: raw.title,
-                description: raw.description,
-                element: raw.element,
-                identifier: raw.identifier ?? resolved.key,
-                appName: resolved.displayName,
-                image: resolved.badgeImage ?? raw.image,
-                appBundleIdentifier: raw.appBundleIdentifier,
-                appPID: raw.appPID
-            )
-
-            if let existing = bestByKey[dedupKey] {
-                // 多屏镜像优先保留主屏上的状态项，保证点击命中主屏菜单栏
-                if !existing.isOnPrimary && isOnPrimary {
-                    bestByKey[dedupKey] = (enriched, true)
-                }
-            } else {
-                orderedKeys.append(dedupKey)
-                bestByKey[dedupKey] = (enriched, isOnPrimary)
-            }
-        }
-
-        return orderedKeys.compactMap { bestByKey[$0]?.icon }
-    }
-
-    /// 判断状态栏元素是否被超宽分界占位挤出了所有屏幕的可见横坐标范围
-    func isElementPushedOffScreen(_ element: AXUIElement) -> Bool {
-        guard let origin = axElementOrigin(element) else { return false }
-        let minScreenX = NSScreen.screens.map(\.frame.minX).min() ?? 0
-        return origin.x < minScreenX - 40
-    }
-
-    private func axElementOrigin(_ element: AXUIElement) -> CGPoint? {
-        var posObj: AnyObject?
-        guard AXUIElementCopyAttributeValue(element, kAXPositionAttribute as CFString, &posObj) == .success,
-              let posRef = posObj,
-              CFGetTypeID(posRef) == AXValueGetTypeID() else {
-            return nil
-        }
-        var point = CGPoint.zero
-        AXValueGetValue(unsafeBitCast(posRef, to: AXValue.self), .cgPoint, &point)
-        return point
-    }
-
-    private func axElementSize(_ element: AXUIElement) -> CGSize? {
-        var sizeObj: AnyObject?
-        guard AXUIElementCopyAttributeValue(element, kAXSizeAttribute as CFString, &sizeObj) == .success,
-              let sizeRef = sizeObj,
-              CFGetTypeID(sizeRef) == AXValueGetTypeID() else {
-            return nil
-        }
-        var size = CGSize.zero
-        AXValueGetValue(unsafeBitCast(sizeRef, to: AXValue.self), .cgSize, &size)
-        return size
-    }
-
-    private struct AppleItemMeta {
-        let key: String
-        let displayName: String
-        let badgeImage: NSImage?
-    }
-
-    private func resolveAppleSystemMetadata(for icon: StatusBarIcon) -> AppleItemMeta {
-        let isZh = SettingsService.shared.appLanguage == "zh"
-        let id = (icon.identifier ?? "").lowercased()
-        let desc = (icon.description ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let title = icon.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let bundle = (icon.appBundleIdentifier ?? "").lowercased()
-        // 仅用元素自身的 identifier / description / title 识别具体系统模块，避免 bundle 名 "com.apple.controlcenter" 吞掉子项
-        let itemText = "\(id) \(desc.lowercased()) \(title.lowercased())"
-
-        if bundle.contains("textinput") {
-            return AppleItemMeta(
-                key: "input_source",
-                displayName: isZh ? "输入法" : "Input Sources",
-                badgeImage: makeSystemBadgeImage(symbol: "keyboard", tint: .systemTeal)
-            )
-        }
-
-        let rules: [(match: [String], key: String, zh: String, en: String, symbol: String, color: NSColor)] = [
-            (["clock", "时钟", "date and time"], "clock", "时钟与通知", "Clock & Notifications", "clock.fill", .systemBlue),
-            (["wifi", "wi-fi", "airport", "无线局域网"], "wifi", "Wi-Fi", "Wi-Fi", "wifi", .systemBlue),
-            (["bluetooth", "蓝牙"], "bluetooth", "蓝牙", "Bluetooth", "antenna.radiowaves.left.and.right", .systemBlue),
-            (["battery", "电池"], "battery", "电池", "Battery", "battery.100", .systemGreen),
-            (["sound", "volume", "声音", "音量"], "sound", "声音", "Sound", "speaker.wave.2.fill", .systemPink),
-            (["focus", "donotdisturb", "专注", "勿扰"], "focus", "专注模式", "Focus", "moon.fill", .systemPurple),
-            (["spotlight", "聚焦"], "spotlight", "聚焦搜索", "Spotlight", "magnifyingglass", .systemBlue),
-            (["siri"], "siri", "Siri", "Siri", "sparkles", .systemPurple),
-            (["screenmirroring", "airplay", "屏幕镜像", "隔空播放"], "mirror", "屏幕镜像", "Screen Mirroring", "rectangle.on.rectangle", .systemCyan),
-            (["airdrop", "隔空投送"], "airdrop", "隔空投送", "AirDrop", "antenna.radiowaves.left.and.right", .systemBlue),
-            (["display", "显示器"], "display", "显示器", "Display", "sun.max.fill", .systemOrange),
-            (["nowplaying", "播放中", "正在播放"], "nowplaying", "正在播放", "Now Playing", "play.circle.fill", .systemPink),
-            (["timemachine", "时间机器"], "timemachine", "时间机器", "Time Machine", "clock.arrow.circlepath", .systemGreen),
-            (["vpn"], "vpn", "VPN", "VPN", "network.badge.shield.half.filled", .systemBlue),
-            (["keyboardbrightness", "键盘亮度"], "kb_brightness", "键盘亮度", "Keyboard Brightness", "light.max", .systemOrange),
-            (["accessibility", "辅助功能"], "accessibility", "辅助功能", "Accessibility", "accessibility", .systemBlue),
-            (["userswitcher", "user", "用户"], "user", "用户切换", "User Switcher", "person.crop.circle.fill", .systemGray),
-            (["bentobox", "controlcenter", "控制中心", "control center"], "control_center", "控制中心", "Control Center", "switch.2", .systemIndigo)
-        ]
-
-        for rule in rules {
-            if rule.match.contains(where: { itemText.contains($0) }) {
-                let name = isZh ? rule.zh : rule.en
-                return AppleItemMeta(
-                    key: rule.key,
-                    displayName: name,
-                    badgeImage: makeSystemBadgeImage(symbol: rule.symbol, tint: rule.color)
-                )
-            }
-        }
-
-        // 未命中预设表时，优先用 AXDescription / AXTitle 区分，而非全都叫「控制中心」
-        let fallbackName: String = {
-            if !desc.isEmpty && desc != icon.appName { return desc }
-            if !title.isEmpty && title != icon.appName { return title }
-            return icon.appName
-        }()
-        let fallbackKey = !id.isEmpty ? id : "\(fallbackName)#\(icon.index)"
-        return AppleItemMeta(
-            key: fallbackKey,
-            displayName: fallbackName,
-            badgeImage: makeSystemBadgeImage(symbol: "menubar.rectangle", tint: .systemGray)
-        )
-    }
-
-    private func makeSystemBadgeImage(symbol: String, tint: NSColor) -> NSImage {
-        let size = NSSize(width: 64, height: 64)
-        return NSImage(size: size, flipped: false) { rect in
-            guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
-            let insetRect = rect.insetBy(dx: 4, dy: 4)
-            let radius = insetRect.width * 0.24
-            let path = CGPath(roundedRect: insetRect, cornerWidth: radius, cornerHeight: radius, transform: nil)
-
-            ctx.saveGState()
-            ctx.addPath(path)
-            ctx.clip()
-
-            let topColor = tint.blended(withFraction: 0.18, of: .white) ?? tint
-            let bottomColor = tint.blended(withFraction: 0.2, of: .black) ?? tint
-            let colors = [topColor.cgColor, bottomColor.cgColor] as CFArray
-            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
-                ctx.drawLinearGradient(
-                    gradient,
-                    start: CGPoint(x: rect.midX, y: rect.maxY),
-                    end: CGPoint(x: rect.midX, y: rect.minY),
-                    options: []
-                )
-            }
-            ctx.restoreGState()
-
-            if let sym = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) {
-                let config = NSImage.SymbolConfiguration(pointSize: 26, weight: .semibold)
-                let configured = sym.withSymbolConfiguration(config) ?? sym
-                let tinted = NSImage(size: configured.size, flipped: false) { symRect in
-                    configured.draw(in: symRect)
-                    NSColor.white.set()
-                    symRect.fill(using: .sourceAtop)
-                    return true
-                }
-                let drawOrigin = NSPoint(
-                    x: (rect.width - tinted.size.width) / 2,
-                    y: (rect.height - tinted.size.height) / 2
-                )
-                tinted.draw(at: drawOrigin, from: .zero, operation: .sourceOver, fraction: 1.0)
-            }
-            return true
-        }
-    }
-
     // MARK: - Icon Interaction
     
     func performAction(_ icon: StatusBarIcon) -> Bool {
-        let isAppleSystemExtra = (icon.appBundleIdentifier?.hasPrefix("com.apple.") ?? false)
-
-        // 触发原状态栏图标的 AXPress（Apple 系统图标若 press 失败则兜底尝试 AXShowMenu）
+        // Always click the icon first (for apps that just need menu toggle)
         var pressSuccess = false
         let pressResult = AXUIElementPerformAction(
             icon.element,
@@ -409,21 +209,6 @@ class AccessibilityService {
         if pressResult == .success {
             pressSuccess = true
             print("✅ Action performed (kAXPressAction) for \(icon.displayTitle)")
-        } else if isAppleSystemExtra {
-            let menuResult = AXUIElementPerformAction(
-                icon.element,
-                kAXShowMenuAction as CFString
-            )
-            if menuResult == .success {
-                pressSuccess = true
-                print("✅ Action performed (kAXShowMenuAction) for \(icon.displayTitle)")
-            }
-        }
-
-        // Apple 系统状态栏项（控制中心/Wi-Fi/蓝牙/声音/时钟/输入法等）没有主窗口，
-        // 触发完 AXPress 后绝不能再调用 activate / openApplication，否则会把刚弹出的系统面板立刻关掉！
-        if isAppleSystemExtra {
-            return pressSuccess
         }
 
         // Always open/bring main application window
