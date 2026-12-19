@@ -91,6 +91,20 @@ class StatusBarController: NSObject {
             name: .menuBarDidRequestSettings,
             object: nil
         )
+
+        // 监听主动关闭 popover 请求（如触发 Apple 系统菜单前让出焦点）
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(closePopoverIfShown),
+            name: .popoverShouldClose,
+            object: nil
+        )
+    }
+
+    @objc private func closePopoverIfShown() {
+        if popover?.isShown == true {
+            popover?.performClose(nil)
+        }
     }
 
     @objc func togglePopover() {
@@ -228,6 +242,7 @@ class StatusBarController: NSObject {
 
 extension Notification.Name {
     static let popoverDidOpen = Notification.Name("popoverDidOpen")
+    static let popoverShouldClose = Notification.Name("popoverShouldClose")
     static let menuBarDidRequestSettings = Notification.Name("menuBarDidRequestSettings")
     static let settingsDidSelectTab = Notification.Name("settingsDidSelectTab")
 }
