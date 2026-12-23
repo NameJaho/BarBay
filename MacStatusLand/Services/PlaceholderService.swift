@@ -26,6 +26,7 @@ class PlaceholderService: NSObject {
     private static let expandedLength: CGFloat = 10_000
 
     private var dividerItem: NSStatusItem?
+    private weak var mainButton: NSStatusBarButton?
     private var cancellables = Set<AnyCancellable>()
     private var hintPopover: NSPopover?
 
@@ -72,7 +73,7 @@ class PlaceholderService: NSObject {
 
     /// 由 StatusBarController 在主图标创建后调用
     func startObserving(mainButton: NSStatusBarButton) {
-        _ = mainButton   // 保留参数用于 API 兼容
+        self.mainButton = mainButton
 
         createDivider()
         syncEmptyClickMonitor()
@@ -449,12 +450,90 @@ class PlaceholderService: NSObject {
         guard let item = dividerItem else { return }
 
         if enabled {
-            // 撑到 10000 让 divider 左侧所有 status item 被推出屏幕
-            item.length = Self.expandedLength
+            // 防自藏校验：如果分界图标在主图标右侧，先修正分界位置再折叠，避免把 BarBay 主图标一起隐藏
+            if isMainIconLeftOfDivider() {
+                repositionDividerLeftOfMainIcon()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+                    self?.applyExpandedDividerSafely()
+                }
+                return
+            }
+            applyExpandedDividerSafely()
         } else {
             // 恢复正常宽度，用户可看到 << 图标并 ⌘ 拖动调整位置
             item.length = NSStatusItem.squareLength
         }
+    }
+
+    /// 供重复打开应用等场景调用：若主图标被意外推到屏幕外，立即恢复可见
+    func ensureMainIconVisible() {
+        if !isMainIconOnScreen() {
+            dividerItem?.length = NSStatusItem.squareLength
+            if SettingsService.shared.autoHideLeftIcons {
+                SettingsService.shared.autoHideLeftIcons = false
+            }
+            repositionDividerLeftOfMainIcon()
+        }
+    }
+
+    private func applyExpandedDividerSafely() {
+        guard SettingsService.shared.autoHideLeftIcons, let item = dividerItem else { return }
+        item.length = Self.expandedLength
+
+        // 撑开后再次确认主图标仍在屏幕上；若仍被挤出屏幕则立刻撤销并修正顺序
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self = self, SettingsService.shared.autoHideLeftIcons else { return }
+            if !self.isMainIconOnScreen() {
+                self.dividerItem?.length = NSStatusItem.squareLength
+                self.repositionDividerLeftOfMainIcon()
+            }
+        }
+    }
+
+    /// 判断主图标当前是否在任一屏幕的可见范围内
+    private func isMainIconOnScreen() -> Bool {
+        guard let window = mainButton?.window else { return true }
+        let frame = window.frame
+        guard frame.width > 0 else { return false }
+        return NSScreen.screens.contains { screen in
+            frame.maxX > screen.frame.minX + 1 && frame.minX < screen.frame.maxX - 1
+        }
+    }
+
+    /// 判断主图标是否位于分界图标左侧（会导致开启隐藏时把自己藏掉）
+    private func isMainIconLeftOfDivider() -> Bool {
+        guard let mainFrame = mainButton?.window?.frame,
+              let dividerFrame = dividerItem?.button?.window?.frame,
+              mainFrame.width > 0, dividerFrame.width > 0 else {
+            return false
+        }
+        // 在同一块屏幕上，主图标的 X 小于分界图标的 X，说明主图标在分界左侧
+        return mainFrame.midX < dividerFrame.midX
+    }
+
+    /// 将分界图标重置到主图标左侧（preferredPosition 表示距菜单栏右边缘的距离，数值越大越靠左）
+    private func repositionDividerLeftOfMainIcon() {
+        let mainPosKey = "NSStatusItem Preferred Position \(StatusBarController.mainIconAutosaveName)"
+        let dividerPosKey = "NSStatusItem Preferred Position \(Self.autosaveName)"
+
+        var mainPos = UserDefaults.standard.object(forKey: mainPosKey) as? Double ?? 160
+        if let mainWindow = mainButton?.window,
+           let screen = mainWindow.screen ?? NSScreen.main {
+            let actualOffsetFromRight = Double(screen.frame.maxX - mainWindow.frame.minX)
+            if actualOffsetFromRight > 0 && actualOffsetFromRight < Double(screen.frame.width) {
+                mainPos = max(mainPos, actualOffsetFromRight)
+            }
+        }
+
+        let safeDividerPos = mainPos + 40
+        UserDefaults.standard.set(safeDividerPos, forKey: dividerPosKey)
+
+        if let existing = dividerItem {
+            existing.length = 0
+            NSStatusBar.system.removeStatusItem(existing)
+            dividerItem = nil
+        }
+        createDivider()
     }
 
     private func updateDividerTooltip() {

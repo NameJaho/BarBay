@@ -45,8 +45,23 @@ class StatusBarController: NSObject {
             .store(in: &cancellables)
     }
 
+    static let mainIconAutosaveName = "BarBay.MainIcon"
+
     private func setupStatusItem() {
+        // 清理早期无 autosaveName 时遗留的异常 Item-0 位置缓存，避免主图标被推到分界左侧
+        let legacyPosKey = "NSStatusItem Preferred Position Item-0"
+        if UserDefaults.standard.object(forKey: legacyPosKey) != nil {
+            UserDefaults.standard.removeObject(forKey: legacyPosKey)
+        }
+
+        // 首次启动时把主图标预设在较靠右的位置（数值越小越靠右），确保分界图标在其左侧
+        let mainPosKey = "NSStatusItem Preferred Position \(Self.mainIconAutosaveName)"
+        if UserDefaults.standard.object(forKey: mainPosKey) == nil {
+            UserDefaults.standard.set(160, forKey: mainPosKey)
+        }
+
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item.autosaveName = Self.mainIconAutosaveName
         statusItem = item
 
         if let button = item.button {
@@ -102,6 +117,19 @@ class StatusBarController: NSObject {
         }
 
         showPopover(button: button)
+    }
+
+    /// 供重复打开应用时唤起主面板：确保主图标可见并展开 Popover
+    func revealAndShowPopover() {
+        PlaceholderService.shared.ensureMainIconVisible()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
+            guard let self = self, let button = self.statusItem?.button else { return }
+            if self.popover?.isShown != true {
+                self.showPopover(button: button)
+            } else {
+                self.popover?.contentViewController?.view.window?.makeKey()
+            }
+        }
     }
 
     private func showPopover(button: NSStatusBarButton) {
